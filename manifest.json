@@ -1,0 +1,69 @@
+{
+  "id": "04-mixtape-apparel",
+  "brand": "MIXTAPE \u2014 Modular Streetwear Fit Studio",
+  "headline": "MIX IT. LAYER IT.",
+  "palette": {
+    "butter_cream": "#FFF6DF",
+    "soft_coral": "#FF5C4D",
+    "pitch_black": "#111111",
+    "frosted_white": "#FFFFFF"
+  },
+  "fonts": {
+    "display": "Fredoka",
+    "body": "Plus Jakarta Sans"
+  },
+  "prompt_file": "04-mixtape-apparel/ANTIGRAVITY_PROMPT.md",
+  "reference_image": "04-mixtape-apparel/public/assets/hero-keyframe-ref.jpg",
+  "assets": [
+    {
+      "filename": "hero-keyframe-ref.jpg",
+      "type": "included_reference",
+      "desc": "Approved 16:9 hero mockup showing the warm butter-cream backdrop with soft coral radial glow, giant rounded black MIX IT. LAYER IT. text behind the smiling model, and the macOS-dock clothing bar at the bottom."
+    },
+    {
+      "filename": "model-base-fit.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Full-body studio portrait of a smiling stylish young woman with curly dark hair wearing a colorful striped knit cardigan over a cream graphic tee, baggy blue carpenter jeans, and retro sneakers, natural daylight studio lighting, isolated on a pure transparent background with complete shoes visible and no background."
+    },
+    {
+      "filename": "model-hoodie-fit.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Full-body studio portrait of the exact same smiling young woman with curly dark hair in the exact same standing pose, now wearing a bright mustard-yellow heavyweight pullover hoodie with retro cassette graphic print, baggy blue carpenter jeans, and retro sneakers, isolated on a pure transparent background."
+    },
+    {
+      "filename": "model-varsity-fit.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Full-body studio portrait of the exact same smiling young woman with curly dark hair in the exact same standing pose, now wearing a forest-green and cream wool varsity jacket, olive cargo pants, and retro sneakers, isolated on a pure transparent background."
+    },
+    {
+      "filename": "item-hoodie.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Flat studio product cutout of a bright mustard-yellow heavyweight pullover hoodie with a retro cassette graphic on the chest, isolated on a pure transparent background."
+    },
+    {
+      "filename": "item-varsity.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Flat studio product cutout of a forest-green and cream leather-sleeve varsity bomber jacket, isolated on a pure transparent background."
+    },
+    {
+      "filename": "item-cardigan.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Flat studio product cutout of a chunky multi-color striped knit cardigan sweater in mustard, coral, navy, and sage, isolated on a pure transparent background."
+    },
+    {
+      "filename": "item-cargos.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Flat studio product cutout of relaxed-fit olive drab cotton twill cargo pants, isolated on a pure transparent background."
+    },
+    {
+      "filename": "item-beanie.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Flat studio product cutout of a striped ribbed knit beanie hat in mustard, coral, and cream, isolated on a pure transparent background."
+    },
+    {
+      "filename": "item-sneakers.png",
+      "type": "generate_in_antigravity",
+      "prompt": "Studio product cutout of a pair of clean retro cream, grey, and mustard suede-and-mesh sneakers, isolated on a pure transparent background."
+    }
+  ]
+}

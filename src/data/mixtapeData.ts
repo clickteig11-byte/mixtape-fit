@@ -1,0 +1,259 @@
+export type GarmentId =
+  | 'beanie'
+  | 'varsity'
+  | 'cargos'
+  | 'hoodie'
+  | 'sneakers'
+  | 'cardigan';
+
+export type ModelFitId = 'base' | 'hoodie' | 'varsity';
+
+export type GarmentSize = 'XS' | 'S' | 'M' | 'L' | 'XL';
+
+export interface ThemePalette {
+  id: string;
+  label: string;
+  backdropHex: string;
+  auraRgba: string;
+  accentHex: string;
+  accentHoverHex: string;
+  accentTextHex: string;
+  belowFoldHex: string;
+  cardStageHex: string;
+  pillTintHex: string;
+}
+
+export interface GarmentItem {
+  id: GarmentId;
+  name: string;
+  shortName: string;
+  category: 'HEADWEAR' | 'OUTERWEAR' | 'TOPS' | 'BOTTOMS' | 'FOOTWEAR';
+  price: number;
+  image: string;
+  colorway: string;
+  fabricSpec: string;
+  fitNote: string;
+  sizes: GarmentSize[];
+  modelFit: ModelFitId;
+  lookTitle: string;
+  lookPrice: number;
+  lookPiecesSummary: string;
+  theme: ThemePalette;
+}
+
+export const GARMENTS: GarmentItem[] = [
+  {
+    id: 'beanie',
+    name: 'Cassette Stripe Rib Beanie',
+    shortName: 'Stripe Beanie',
+    category: 'HEADWEAR',
+    price: 38,
+    image: '/assets/item-beanie.png',
+    colorway: 'Coral / Mustard Rib',
+    fabricSpec: '100% Combed Merino-Cotton Blend',
+    fitNote: 'Chunky fisherman cuff with woven MIXTAPE cassette tab.',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    modelFit: 'base',
+    lookTitle: 'Studio Knit Look + Beanie',
+    lookPrice: 318,
+    lookPiecesSummary: 'Cardigan + Beanie + Carpenter Denim + Retro Runners',
+    theme: {
+      id: 'coral-knit',
+      label: 'Coral / Knit',
+      backdropHex: '#FFF4E2',
+      auraRgba: 'rgba(235, 94, 72, 0.56)',
+      accentHex: '#E85642',
+      accentHoverHex: '#D64835',
+      accentTextHex: '#FFFFFF',
+      belowFoldHex: '#FFFBF3',
+      cardStageHex: '#FFF6E8',
+      pillTintHex: '#FFE8E3',
+    },
+  },
+  {
+    id: 'varsity',
+    name: 'Forest Wool Varsity Bomber',
+    shortName: 'Varsity Jacket',
+    category: 'OUTERWEAR',
+    price: 220,
+    image: '/assets/item-varsity.png',
+    colorway: 'Pine / Cream Leather',
+    fabricSpec: '24oz Melton Wool + Grain Sleeves',
+    fitNote: 'Drop-shoulder boxy cut with chenille chest patch & striped rib.',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    modelFit: 'varsity',
+    lookTitle: 'Pine Varsity + Cargo Fit',
+    lookPrice: 448,
+    lookPiecesSummary: 'Varsity Bomber + Olive Cargos + Retro Runners',
+    theme: {
+      id: 'pine-sage',
+      label: 'Pine / Sage',
+      backdropHex: '#EFF6EE',
+      auraRgba: 'rgba(28, 114, 72, 0.45)',
+      accentHex: '#186A43',
+      accentHoverHex: '#125535',
+      accentTextHex: '#FFFFFF',
+      belowFoldHex: '#F6FAF5',
+      cardStageHex: '#EAF3E8',
+      pillTintHex: '#DFF0E4',
+    },
+  },
+  {
+    id: 'cargos',
+    name: 'Relaxed Utility Twill Cargos',
+    shortName: 'Olive Cargos',
+    category: 'BOTTOMS',
+    price: 118,
+    image: '/assets/item-cargos.png',
+    colorway: 'Olive Drab Washed',
+    fabricSpec: '340gsm Enzyme-Washed Ripstop Twill',
+    fitNote: 'Wide straight leg with bellows pockets & cinch drawcord hems.',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    modelFit: 'varsity',
+    lookTitle: 'Olive Cargo + Varsity Fit',
+    lookPrice: 448,
+    lookPiecesSummary: 'Olive Cargos + Pine Varsity + Retro Runners',
+    theme: {
+      id: 'olive-sand',
+      label: 'Olive / Sand',
+      backdropHex: '#F6F4E7',
+      auraRgba: 'rgba(130, 140, 82, 0.50)',
+      accentHex: '#596432',
+      accentHoverHex: '#485227',
+      accentTextHex: '#FFFFFF',
+      belowFoldHex: '#FAF9F1',
+      cardStageHex: '#F1EFE1',
+      pillTintHex: '#EAEBD8',
+    },
+  },
+  {
+    id: 'hoodie',
+    name: 'Cassette Heavyweight Hoodie',
+    shortName: 'Mustard Hoodie',
+    category: 'TOPS',
+    price: 110,
+    image: '/assets/item-hoodie.png',
+    colorway: 'Sunburst Mustard',
+    fabricSpec: '480gsm Loopback French Terry',
+    fitNote: 'Double-lined hood, vintage puff-ink cassette print & kangaroo pocket.',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    modelFit: 'hoodie',
+    lookTitle: 'Mustard Hoodie Fit',
+    lookPrice: 318,
+    lookPiecesSummary: 'Mustard Hoodie + Carpenter Denim + Retro Runners',
+    theme: {
+      id: 'amber-honey',
+      label: 'Amber / Honey',
+      backdropHex: '#FFF5D6',
+      auraRgba: 'rgba(244, 165, 34, 0.58)',
+      accentHex: '#D97706',
+      accentHoverHex: '#B45309',
+      accentTextHex: '#FFFFFF',
+      belowFoldHex: '#FFFBF0',
+      cardStageHex: '#FFF4D9',
+      pillTintHex: '#FDECC8',
+    },
+  },
+  {
+    id: 'sneakers',
+    name: 'Orbit Suede Studio Runners',
+    shortName: 'Retro Runners',
+    category: 'FOOTWEAR',
+    price: 135,
+    image: '/assets/item-sneakers.png',
+    colorway: 'Cream / Ochre / Stone',
+    fabricSpec: 'Brushed Pigskin Suede + Breathable Mesh',
+    fitNote: 'Dual-density cream EVA midsole with gum waffle traction.',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    modelFit: 'base',
+    lookTitle: 'Studio Knit + Runners Fit',
+    lookPrice: 280,
+    lookPiecesSummary: 'Striped Cardigan + Carpenter Denim + Retro Runners',
+    theme: {
+      id: 'sand-stone',
+      label: 'Sand / Cream',
+      backdropHex: '#F7F3E9',
+      auraRgba: 'rgba(198, 166, 126, 0.56)',
+      accentHex: '#2B2926',
+      accentHoverHex: '#111111',
+      accentTextHex: '#FFFFFF',
+      belowFoldHex: '#FBF9F4',
+      cardStageHex: '#F2ECE0',
+      pillTintHex: '#ECE6DA',
+    },
+  },
+  {
+    id: 'cardigan',
+    name: 'Multi-Stripe Chunky Cardigan',
+    shortName: 'Stripe Cardigan',
+    category: 'TOPS',
+    price: 145,
+    image: '/assets/item-cardigan.png',
+    colorway: 'Coral / Mustard / Sage',
+    fabricSpec: '5-Gauge Brushed Mohair-Wool Knit',
+    fitNote: 'Relaxed studio drape with tortoiseshell buttons & ribbed cuffs.',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    modelFit: 'base',
+    lookTitle: 'Signature Cardigan Fit',
+    lookPrice: 280,
+    lookPiecesSummary: 'Striped Cardigan + Cassette Tee + Retro Runners',
+    theme: {
+      id: 'coral-butter',
+      label: 'Coral / Butter',
+      backdropHex: '#FFF6DF',
+      auraRgba: 'rgba(255, 92, 77, 0.58)',
+      accentHex: '#FF5C4D',
+      accentHoverHex: '#EB493A',
+      accentTextHex: '#FFFFFF',
+      belowFoldHex: '#FFFDF6',
+      cardStageHex: '#FFF8EA',
+      pillTintHex: '#FFE7E4',
+    },
+  },
+];
+
+export const MODEL_FITS: Record<
+  ModelFitId,
+  {
+    id: ModelFitId;
+    image: string;
+    alt: string;
+    tag: string;
+    defaultGarmentId: GarmentId;
+  }
+> = {
+  base: {
+    id: 'base',
+    image: '/assets/model-base-fit.png',
+    alt: 'Smiling model wearing striped knit MIXTAPE cardigan, graphic tee, carpenter jeans, and retro sneakers',
+    tag: 'BASE STUDIO FIT',
+    defaultGarmentId: 'cardigan',
+  },
+  hoodie: {
+    id: 'hoodie',
+    image: '/assets/model-hoodie-fit.png',
+    alt: 'Smiling model wearing bright mustard MIXTAPE cassette pullover hoodie, carpenter jeans, and retro sneakers',
+    tag: 'CASSETTE HOODIE FIT',
+    defaultGarmentId: 'hoodie',
+  },
+  varsity: {
+    id: 'varsity',
+    image: '/assets/model-varsity-fit.png',
+    alt: 'Smiling model wearing forest green and cream wool varsity jacket, olive cargo pants, and retro sneakers',
+    tag: 'VARSITY + CARGO FIT',
+    defaultGarmentId: 'varsity',
+  },
+};
+
+export const INITIAL_BAG_ITEMS = [
+  {
+    garmentId: 'cardigan' as GarmentId,
+    size: 'M' as GarmentSize,
+    qty: 1,
+  },
+  {
+    garmentId: 'sneakers' as GarmentId,
+    size: 'M' as GarmentSize,
+    qty: 1,
+  },
+];
