@@ -50,9 +50,12 @@ export const HeroStage: React.FC<HeroStageProps> = ({
   const sticker4Ref = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tileWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const dockPointerXRef = useRef<number | null>(null);
+  const dockLerpRef = useRef<{ scale: number; ty: number }[]>(
+    GARMENTS.map(() => ({ scale: 1, ty: 0 }))
+  );
 
-  // Dock pointer magnification state
-  const [pointerX, setPointerX] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<GarmentId | null>(null);
   const [restingDockId, setRestingDockId] = useState<GarmentId>('cardigan');
   const [modelPopKey, setModelPopKey] = useState(0);
@@ -60,6 +63,19 @@ export const HeroStage: React.FC<HeroStageProps> = ({
   const fitSummary = getFitSummary(fit);
   const currentModelSrc = getModelFitAsset(fit);
   const fitKey = `${fit.top}-${fit.bottom}-${fit.beanie ? 'beanie' : 'bare'}`;
+
+  // Dual-layer crossfade state so outfit swaps never flash or jump
+  const [displayedSrc, setDisplayedSrc] = useState(currentModelSrc);
+  const [prevSrc, setPrevSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (currentModelSrc !== displayedSrc) {
+      setPrevSrc(displayedSrc);
+      setDisplayedSrc(currentModelSrc);
+      const timer = window.setTimeout(() => setPrevSrc(null), 320);
+      return () => window.clearTimeout(timer);
+    }
+  }, [currentModelSrc, displayedSrc]);
 
   // Preload all 12 model outfit variations for instant zero-flicker swaps
   useEffect(() => {
@@ -69,7 +85,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
     });
   }, []);
 
-  // Bump spring pop key whenever fit combination changes
+  // Bump wrap key whenever fit combination changes
   const triggerTryOn = useCallback(
     (id: GarmentId) => {
       setRestingDockId(id);
@@ -91,7 +107,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
     triggerTryOn(GARMENTS[nextIdx].id);
   };
 
-  // Smooth 2.5D pointer + scroll-driven parallax (zero React re-renders)
+  // Smooth 2.5D pointer + scroll-driven parallax + 60fps macOS dock magnification (zero React re-renders)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
@@ -164,6 +180,49 @@ export const HeroStage: React.FC<HeroStageProps> = ({
         modelWrapRef.current.style.transform = `translate3d(${(curMX * 14).toFixed(2)}px, ${(curMY * 8 + curSY * 0.05).toFixed(2)}px, 0) scale(${modelScale.toFixed(4)})`;
       }
 
+      // 60fps smooth macOS dock magnification lerp
+      const px = dockPointerXRef.current;
+      const focalIdx = GARMENTS.findIndex((g) => g.id === restingDockId);
+      const radius = 165;
+      for (let i = 0; i < GARMENTS.length; i++) {
+        const btn = tileRefs.current[i];
+        const wrap = tileWrapRefs.current[i];
+        if (!btn) continue;
+
+        let targetScale = 1;
+        let targetTy = 0;
+        let zIdx = 5;
+
+        if (px !== null) {
+          const rect = btn.getBoundingClientRect();
+          const center = rect.left + rect.width / 2;
+          const dist = Math.abs(px - center);
+          if (dist < radius) {
+            const ratio = 0.5 * (1 + Math.cos((Math.PI * dist) / radius));
+            targetScale = 1 + 0.36 * ratio;
+            targetTy = -18 * ratio;
+            zIdx = Math.round(10 + ratio * 25);
+          }
+        } else {
+          const delta = Math.abs(i - focalIdx);
+          if (delta === 0) {
+            targetScale = 1.2;
+            targetTy = -10;
+            zIdx = 25;
+          } else if (delta === 1) {
+            targetScale = 1.05;
+            targetTy = -3;
+            zIdx = 12;
+          }
+        }
+
+        const cur = dockLerpRef.current[i];
+        cur.scale += (targetScale - cur.scale) * 0.22;
+        cur.ty += (targetTy - cur.ty) * 0.22;
+        btn.style.transform = `translate3d(0, ${cur.ty.toFixed(2)}px, 0) scale(${cur.scale.toFixed(4)})`;
+        if (wrap) wrap.style.zIndex = String(zIdx);
+      }
+
       rafId = requestAnimationFrame(tick);
     };
 
@@ -175,42 +234,10 @@ export const HeroStage: React.FC<HeroStageProps> = ({
       window.removeEventListener('scroll', handleScroll);
       cancelAnimationFrame(rafId);
     };
-  }, []);
-
-  // Compute macOS dock magnification transform per tile
-  const getTileTransform = (index: number, itemId: GarmentId) => {
-    if (pointerX !== null && tileRefs.current[index]) {
-      const rect = tileRefs.current[index]!.getBoundingClientRect();
-      const center = rect.left + rect.width / 2;
-      const dist = Math.abs(pointerX - center);
-      const radius = 155;
-      if (dist < radius) {
-        const ratio = 0.5 * (1 + Math.cos((Math.PI * dist) / radius));
-        const scale = 1 + 0.42 * ratio;
-        const ty = -22 * ratio;
-        return {
-          scale,
-          ty,
-          zIndex: Math.round(10 + ratio * 25),
-          isFocal: hoveredId === itemId,
-        };
-      }
-      return { scale: 1, ty: 0, zIndex: 5, isFocal: false };
-    }
-
-    const focalIdx = GARMENTS.findIndex((g) => g.id === restingDockId);
-    const delta = Math.abs(index - focalIdx);
-    if (delta === 0) {
-      return { scale: 1.28, ty: -14, zIndex: 25, isFocal: true };
-    }
-    if (delta === 1) {
-      return { scale: 1.07, ty: -4, zIndex: 12, isFocal: false };
-    }
-    return { scale: 1, ty: 0, zIndex: 5, isFocal: false };
-  };
+  }, [restingDockId]);
 
   const handleDockMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    setPointerX(e.clientX);
+    dockPointerXRef.current = e.clientX;
     let closestId: GarmentId | null = null;
     let bestDist = Infinity;
     tileRefs.current.forEach((btn, idx) => {
@@ -222,13 +249,13 @@ export const HeroStage: React.FC<HeroStageProps> = ({
         closestId = GARMENTS[idx].id;
       }
     });
-    if (closestId && bestDist < 72) {
+    if (closestId && bestDist < 72 && closestId !== hoveredId) {
       setHoveredId(closestId);
     }
   };
 
   const handleDockMouseLeave = () => {
-    setPointerX(null);
+    dockPointerXRef.current = null;
     setHoveredId(null);
   };
 
@@ -325,12 +352,24 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           ref={modelWrapRef}
           className="relative h-[78svh] sm:h-[86svh] lg:h-[88svh] max-h-[840px] flex items-end justify-center origin-bottom will-change-transform"
         >
-          <div className="h-full flex items-end justify-center origin-bottom mix-intro-model">
+          <div className="relative h-full flex items-end justify-center origin-bottom mix-intro-model">
+            {prevSrc && (
+              <img
+                src={prevSrc}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-auto max-w-[92vw] mx-auto object-contain object-bottom select-none"
+                style={{
+                  filter: 'drop-shadow(0 20px 28px rgba(17, 17, 17, 0.16))',
+                  transform: activeGarmentId === 'sneakers' ? 'scale(1.045) translateY(-10px)' : undefined,
+                }}
+              />
+            )}
             <img
               key={`${fitKey}-${modelPopKey}`}
-              src={currentModelSrc}
+              src={displayedSrc}
               alt={fitSummary.alt}
-              className={`${modelPopKey > 0 ? 'model-spring-enter ' : ''}h-full w-auto max-w-[92vw] object-contain object-bottom select-none transition-transform duration-500`}
+              className={`${modelPopKey > 0 ? 'model-spring-enter ' : ''}relative z-10 h-full w-auto max-w-[92vw] object-contain object-bottom select-none transition-transform duration-500`}
               style={{
                 filter: 'drop-shadow(0 20px 28px rgba(17, 17, 17, 0.16))',
                 transform: activeGarmentId === 'sneakers' ? 'scale(1.045) translateY(-10px)' : undefined,
@@ -465,7 +504,6 @@ export const HeroStage: React.FC<HeroStageProps> = ({
               className="mixtape-dock-glass border-2 border-[#111111] rounded-2xl px-2.5 sm:px-5 py-2 sm:py-3.5 flex items-end gap-1.5 sm:gap-3.5"
             >
               {GARMENTS.map((item, idx) => {
-                const { scale, ty, zIndex } = getTileTransform(idx, item.id);
                 const showTryOn = badgeTargetId === item.id;
                 const isWorn = fitSummary.pieces.includes(item.id);
                 const isThemeFocal = activeGarmentId === item.id;
@@ -473,8 +511,11 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                 return (
                   <div
                     key={item.id}
+                    ref={(el) => {
+                      tileWrapRefs.current[idx] = el;
+                    }}
                     className="relative flex flex-col items-center"
-                    style={{ zIndex }}
+                    style={{ zIndex: showTryOn ? 25 : 5 }}
                   >
                     <button
                       ref={(el) => {
@@ -487,16 +528,11 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                       aria-label={`Try on ${item.name} ($${item.price})`}
                       aria-pressed={isWorn}
                       style={{
-                        transform: `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
-                        transition:
-                          pointerX !== null
-                            ? 'transform 90ms cubic-bezier(0.22, 1, 0.36, 1)'
-                            : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
                         boxShadow: showTryOn
                           ? '3px 4px 0 #111111'
                           : '2px 2px 0 rgba(17, 17, 17, 0.22)',
                       }}
-                      className="relative w-12 h-12 sm:w-[68px] sm:h-[68px] lg:w-[82px] lg:h-[82px] rounded-xl bg-white border-2 border-[#111111] flex items-center justify-center p-1 sm:p-2 cursor-pointer focus:outline-none origin-bottom"
+                      className="relative w-12 h-12 sm:w-[68px] sm:h-[68px] lg:w-[82px] lg:h-[82px] rounded-xl bg-white border-2 border-[#111111] flex items-center justify-center p-1 sm:p-2 cursor-pointer focus:outline-none origin-bottom will-change-transform"
                     >
                       <img
                         src={item.image}
