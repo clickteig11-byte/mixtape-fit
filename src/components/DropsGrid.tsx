@@ -61,13 +61,14 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
     <section
       id="drops"
       style={{ backgroundColor: activeTheme.belowFoldHex }}
-      className="relative w-full py-20 sm:py-28 px-4 sm:px-8 lg:px-12 border-t border-black/[0.06] transition-colors duration-500"
+      className="relative w-full py-20 sm:py-28 px-4 sm:px-8 lg:px-12 border-t-2 border-[#111111] transition-colors duration-500"
     >
       <div className="max-w-[1340px] mx-auto">
         {/* Editorial Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold tracking-[0.1em] uppercase mb-4 transition-colors duration-500"
+            <div
+              className="inline-flex items-center gap-2 rounded-[4px] border-2 border-[#111111] px-3 py-1 text-[11px] font-extrabold tracking-[0.1em] uppercase mb-4 shadow-[2px_2px_0_#111111] transition-colors duration-500"
               style={{
                 backgroundColor: activeTheme.pillTintHex,
                 color: '#111111',
@@ -79,16 +80,16 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
             <h2 className="font-fredoka font-bold uppercase text-[clamp(2.4rem,5.2vw,4.3rem)] leading-[0.94] tracking-[-0.02em] text-[#111111]">
               SHOP THE ACTIVE ROTATION
             </h2>
-            <p className="mt-3 text-sm sm:text-base font-medium text-[#111111]/70 max-w-[54ch]">
+            <p className="mt-3 text-sm sm:text-base font-medium text-[#111111]/75 max-w-[54ch]">
               Every silhouette in the Mixtape Fit Studio swaps cleanly across seasons. Pick a colorway to morph the studio palette or add single pieces below.
             </p>
           </div>
 
-          {/* Look Preset Filter Pills */}
+          {/* Look Preset Editorial Filter Tabs (Chunky Ink-Bordered Buttons, Zero Pill Clutter) */}
           <div
             role="tablist"
             aria-label="Filter active rotation by look"
-            className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0"
+            className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 shrink-0"
           >
             {LOOK_PRESETS.map((preset) => {
               const active = filter === preset.id;
@@ -108,8 +109,10 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                     backgroundColor: active ? activeTheme.accentHex : '#FFFFFF',
                     color: active ? activeTheme.accentTextHex : '#111111',
                   }}
-                  className={`px-3.5 py-2 rounded-full text-[11px] font-extrabold tracking-wider uppercase whitespace-nowrap transition-all duration-200 border ${
-                    active ? 'border-transparent shadow-sm' : 'border-black/[0.08] hover:border-black/20'
+                  className={`px-3.5 py-2 rounded-lg text-[11px] font-extrabold tracking-wider uppercase whitespace-nowrap transition-colors duration-200 border-2 border-[#111111] cursor-pointer ${
+                    active
+                      ? 'shadow-[3px_3px_0_#111111]'
+                      : 'shadow-[2px_2px_0_#111111] hover:bg-[#FFF6DF]'
                   }`}
                 >
                   {preset.label}
@@ -129,32 +132,30 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
             return (
               <article
                 key={item.id}
-                className="group bg-white rounded-[28px] border border-black/[0.06] p-5 sm:p-6 shadow-[0_10px_30px_-14px_rgba(17,17,17,0.08)] hover:shadow-[0_22px_44px_-14px_rgba(17,17,17,0.14)] transition-all duration-300 flex flex-col justify-between"
+                className="group bg-white rounded-2xl border-2 border-[#111111] p-5 sm:p-6 shadow-[4px_4px_0_#111111] hover:shadow-[6px_6px_0_#111111] hover:-translate-y-0.5 transition-transform duration-200 flex flex-col justify-between"
               >
                 <div>
-                  {/* Visual Studio Product Stage */}
+                  {/* Visual Studio Product Stage (Solid Color-Block Backdrop, Zero Gradients) */}
                   <div
                     style={{ backgroundColor: item.theme.cardStageHex }}
-                    className="relative aspect-[4/3] rounded-[22px] flex items-center justify-center p-6 overflow-hidden transition-colors duration-300"
+                    className="relative aspect-[4/3] rounded-xl border-2 border-[#111111] flex items-center justify-center p-6 overflow-hidden transition-colors duration-300"
                   >
-                    {/* Soft themed radial glow inside card */}
+                    {/* Solid Geometric Studio Circle Behind Garment */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      style={{
-                        background: `radial-gradient(circle at 50% 52%, ${item.theme.auraRgba} 0%, transparent 70%)`,
-                      }}
+                      style={{ backgroundColor: item.theme.stageBlockHex }}
+                      className="pointer-events-none absolute w-36 h-36 sm:w-40 sm:h-40 rounded-full border-2 border-[#111111]/20 opacity-45 group-hover:opacity-80 group-hover:scale-110 transition-transform duration-300"
                     />
 
-                    {/* Top Left Category / Colorway Tag */}
-                    <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
-                      <span className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase text-[#111111]">
+                    {/* Top Left Colorway Tag / Active Editorial Tag */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
+                      <span className="bg-white border-2 border-[#111111] px-2.5 py-0.5 rounded-[4px] text-[10px] font-extrabold tracking-wider uppercase text-[#111111]">
                         {item.colorway}
                       </span>
                       {isActiveOnModel && (
                         <span
                           style={{ backgroundColor: item.theme.accentHex }}
-                          className="px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase text-white shadow-sm"
+                          className="border-2 border-[#111111] px-2.5 py-0.5 rounded-[4px] text-[10px] font-extrabold tracking-wider uppercase text-white shadow-[2px_2px_0_#111111]"
                         >
                           ON MODEL
                         </span>
@@ -166,7 +167,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                       alt={item.name}
                       className="relative z-10 max-h-[84%] max-w-[84%] object-contain group-hover:scale-105 transition-transform duration-300 select-none"
                       style={{
-                        filter: 'drop-shadow(0 14px 20px rgba(17, 17, 17, 0.14))',
+                        filter: 'drop-shadow(0 12px 16px rgba(17, 17, 17, 0.16))',
                       }}
                     />
                   </div>
@@ -174,7 +175,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                   {/* Metadata */}
                   <div className="mt-5 flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[10px] font-extrabold tracking-[0.12em] uppercase text-[#111111]/45">
+                      <span className="text-[10px] font-extrabold tracking-[0.12em] uppercase text-[#111111]/55">
                         {item.category} · {item.fabricSpec}
                       </span>
                       <h3 className="font-fredoka font-bold text-xl sm:text-[22px] leading-snug text-[#111111] mt-1">
@@ -186,15 +187,15 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                     </span>
                   </div>
 
-                  <p className="mt-2 text-xs sm:text-[13px] font-medium text-[#111111]/65 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-[13px] font-medium text-[#111111]/70 leading-relaxed">
                     {item.fitNote}
                   </p>
                 </div>
 
                 {/* Size Selector + Try On / Add To Bag Controls */}
-                <div className="mt-5 pt-4 border-t border-black/[0.06] space-y-3.5">
+                <div className="mt-5 pt-4 border-t-2 border-[#111111]/10 space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#111111]/50">
+                    <span className="text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#111111]/60">
                       SIZE
                     </span>
                     <div
@@ -216,14 +217,13 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                                 ? {
                                     backgroundColor: '#111111',
                                     color: '#FFFFFF',
-                                    borderColor: '#111111',
                                   }
                                 : undefined
                             }
-                            className={`w-8 h-7 rounded-full text-[11px] font-extrabold border transition-all ${
+                            className={`w-8 h-7 rounded-md text-[11px] font-extrabold border-2 border-[#111111] transition-colors cursor-pointer ${
                               selected
-                                ? 'shadow-sm'
-                                : 'bg-white border-black/10 text-[#111111]/75 hover:border-black/30'
+                                ? 'shadow-[2px_2px_0_rgba(17,17,17,0.35)]'
+                                : 'bg-white text-[#111111] hover:bg-[#FFF6DF]'
                             }`}
                           >
                             {size}
@@ -237,7 +237,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                     <button
                       type="button"
                       onClick={() => onTryOnGarment(item.id, true)}
-                      className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-black/12 bg-black/[0.03] hover:bg-black/[0.07] text-[#111111] py-2.5 px-3 text-[11px] font-extrabold tracking-wider uppercase transition-colors"
+                      className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#111111] bg-white hover:bg-[#FFF6DF] text-[#111111] py-2.5 px-3 text-[11px] font-extrabold tracking-wider uppercase shadow-[3px_3px_0_#111111] transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>TRY ON</span>
@@ -250,7 +250,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                         backgroundColor: isAdded ? '#111111' : activeTheme.accentHex,
                         color: '#FFFFFF',
                       }}
-                      className="col-span-3 inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 px-4 text-[11px] font-extrabold tracking-wider uppercase shadow-sm hover:brightness-95 active:scale-[0.98] transition-all"
+                      className="col-span-3 inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#111111] py-2.5 px-4 text-[11px] font-extrabold tracking-wider uppercase shadow-[3px_3px_0_#111111] hover:brightness-95 active:translate-y-0.5 transition-colors cursor-pointer"
                     >
                       {isAdded ? (
                         <>
@@ -272,7 +272,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
         </div>
 
         {/* Editorial Studio Footer */}
-        <footer className="mt-20 pt-10 border-t border-black/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-[#111111]/60">
+        <footer className="mt-20 pt-10 border-t-2 border-[#111111]/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-[#111111]/70">
           <div className="flex items-center gap-2.5">
             <span className="font-fredoka font-bold text-base text-[#111111]">MIXTAPE</span>
             <span>·</span>

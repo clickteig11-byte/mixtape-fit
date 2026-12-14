@@ -45,7 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="fixed top-4 sm:top-6 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none flex justify-center">
       <nav
         aria-label="Primary Navigation"
-        className="pointer-events-auto mixtape-pill-glass border border-black/[0.06] rounded-full px-3 sm:px-5 py-2 flex items-center gap-3 sm:gap-7 md:gap-9 max-w-full"
+        className="pointer-events-auto mixtape-pill-glass border-2 border-[#111111] rounded-full px-3 sm:px-5 py-2 flex items-center gap-3 sm:gap-7 md:gap-9 max-w-full shadow-[3px_3px_0_#111111]"
       >
         {/* Left: Cassette Icon + Wordmark */}
         <a

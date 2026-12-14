@@ -70,12 +70,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       />
 
       {/* Drawer Panel */}
-      <aside className="relative z-10 w-full max-w-md h-full bg-[#FFFDF8] text-[#111111] shadow-2xl border-l border-black/10 flex flex-col">
+      <aside className="relative z-10 w-full max-w-md h-full bg-[#FFFDF8] text-[#111111] shadow-2xl border-l-2 border-[#111111] flex flex-col">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-black/[0.08] flex items-center justify-between">
+        <div className="px-6 py-5 border-b-2 border-[#111111]/15 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white"
+              className="w-9 h-9 rounded-lg border-2 border-[#111111] flex items-center justify-center text-white shadow-[2px_2px_0_#111111]"
               style={{ backgroundColor: theme.accentHex }}
             >
               <ShoppingBag className="w-4 h-4 stroke-[2.3]" />
@@ -96,7 +96,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               onClose();
             }}
             aria-label="Close bag drawer"
-            className="w-9 h-9 rounded-full bg-black/[0.05] hover:bg-black/[0.1] flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-lg border-2 border-[#111111] bg-white hover:bg-[#FFF6DF] flex items-center justify-center shadow-[2px_2px_0_#111111] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -112,9 +112,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </span>
             <span className="tabular-nums text-[#111111]/60">{shippingProgress}%</span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-black/[0.08] overflow-hidden">
+          <div className="h-2 w-full rounded-[4px] border border-[#111111] bg-black/[0.06] overflow-hidden">
             <div
-              className="h-full rounded-full transition-all duration-300"
+              className="h-full transition-colors duration-300"
               style={{
                 width: `${shippingProgress}%`,
                 backgroundColor: theme.accentHex,
@@ -128,7 +128,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {checkedOut ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4">
               <div
-                className="w-16 h-16 rounded-full flex items-center justify-center text-white mb-4 shadow-lg"
+                className="w-16 h-16 rounded-xl border-2 border-[#111111] flex items-center justify-center text-white mb-4 shadow-[3px_3px_0_#111111]"
                 style={{ backgroundColor: theme.accentHex }}
               >
                 <Check className="w-8 h-8 stroke-[2.8]" />
@@ -143,7 +143,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   setCheckedOut(false);
                   onClose();
                 }}
-                className="mt-6 px-6 py-2.5 rounded-full bg-[#111111] text-white text-xs font-extrabold tracking-wider"
+                className="mt-6 px-6 py-2.5 rounded-lg border-2 border-[#111111] bg-[#111111] text-white text-xs font-extrabold tracking-wider shadow-[3px_3px_0_rgba(17,17,17,0.35)] cursor-pointer"
               >
                 BACK TO FIT STUDIO
               </button>
@@ -162,7 +162,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   onBrowseDrops();
                 }}
                 style={{ backgroundColor: theme.accentHex }}
-                className="mt-5 px-6 py-2.5 rounded-full text-white text-xs font-extrabold tracking-wider"
+                className="mt-5 px-6 py-2.5 rounded-lg border-2 border-[#111111] text-white text-xs font-extrabold tracking-wider shadow-[3px_3px_0_#111111] cursor-pointer"
               >
                 SHOP ACTIVE ROTATION
               </button>
@@ -171,10 +171,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             items.map((item) => (
               <div
                 key={item.id}
-                className="flex gap-4 p-3.5 rounded-2xl bg-white border border-black/[0.07] shadow-sm"
+                className="flex gap-4 p-3.5 rounded-xl bg-white border-2 border-[#111111] shadow-[3px_3px_0_#111111]"
               >
                 <div
-                  className="w-20 h-20 rounded-xl shrink-0 flex items-center justify-center p-2"
+                  className="w-20 h-20 rounded-lg border border-[#111111]/15 shrink-0 flex items-center justify-center p-2"
                   style={{ backgroundColor: theme.cardStageHex }}
                 >
                   <img
@@ -195,19 +195,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       type="button"
                       onClick={() => onRemove(item.id)}
                       aria-label={`Remove ${item.name}`}
-                      className="text-[#111111]/35 hover:text-[#111111] p-1 transition-colors"
+                      className="text-[#111111]/45 hover:text-[#111111] p-1 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
                   <div className="flex items-center justify-between mt-3">
-                    <div className="inline-flex items-center rounded-full border border-black/10 bg-black/[0.03] px-1 py-0.5">
+                    <div className="inline-flex items-center rounded-md border-2 border-[#111111] bg-white px-1 py-0.5">
                       <button
                         type="button"
                         onClick={() => onUpdateQty(item.id, -1)}
                         aria-label={`Decrease quantity of ${item.name}`}
-                        className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white transition-colors"
+                        className="w-6 h-6 rounded flex items-center justify-center hover:bg-[#FFF6DF] transition-colors cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -218,7 +218,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         type="button"
                         onClick={() => onUpdateQty(item.id, 1)}
                         aria-label={`Increase quantity of ${item.name}`}
-                        className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white transition-colors"
+                        className="w-6 h-6 rounded flex items-center justify-center hover:bg-[#FFF6DF] transition-colors cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -235,7 +235,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Footer */}
         {items.length > 0 && !checkedOut && (
-          <div className="p-6 border-t border-black/[0.08] bg-white space-y-4">
+          <div className="p-6 border-t-2 border-[#111111] bg-white space-y-4">
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-[#111111]/65 font-semibold">
                 <span>Shipping</span>
@@ -254,7 +254,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 backgroundColor: theme.accentHex,
                 color: theme.accentTextHex,
               }}
-              className="w-full py-3.5 rounded-full font-extrabold text-sm tracking-wider shadow-md hover:brightness-95 active:scale-[0.99] transition-all"
+              className="w-full py-3.5 rounded-lg border-2 border-[#111111] font-extrabold text-sm tracking-wider shadow-[3px_3px_0_#111111] hover:brightness-95 active:translate-y-0.5 transition-colors cursor-pointer"
             >
               CHECKOUT ROTATION — ${qualifiesFreeShipping ? subtotal : subtotal + 12}
             </button>
