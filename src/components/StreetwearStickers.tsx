@@ -142,7 +142,7 @@ export const HeavyweightTagSticker: React.FC<StickerProps> = ({ accentHex, class
 export const PostageVinylSticker: React.FC<StickerProps> = ({ accentHex, className = '' }) => (
   <svg
     aria-hidden="true"
-    viewBox="0 0 216 84"
+    viewBox="0 0 232 84"
     className={`select-none pointer-events-none ${className}`}
     style={{ filter: 'drop-shadow(3px 4px 0px #111111)' }}
   >
@@ -150,7 +150,7 @@ export const PostageVinylSticker: React.FC<StickerProps> = ({ accentHex, classNa
     <rect
       x="5"
       y="5"
-      width="206"
+      width="222"
       height="74"
       rx="8"
       fill="#FFFFFF"
@@ -183,15 +183,15 @@ export const PostageVinylSticker: React.FC<StickerProps> = ({ accentHex, classNa
     >
       MIXED IN BK
     </text>
-    <line x1="66" y1="42" x2="198" y2="42" stroke="#111111" strokeWidth="2" />
+    <line x1="66" y1="42" x2="214" y2="42" stroke="#111111" strokeWidth="2" />
     <text
       x="66"
       y="61"
       fill="#111111"
-      fontSize="13.5"
+      fontSize="12.5"
       fontWeight="700"
       fontFamily="'Fredoka', sans-serif"
-      letterSpacing="0.5"
+      letterSpacing="0.3"
     >
       DROP 04 // STUDIO
     </text>
