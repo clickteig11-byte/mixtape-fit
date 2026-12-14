@@ -4,11 +4,14 @@ import { HeroStage } from './components/HeroStage';
 import { DropsGrid } from './components/DropsGrid';
 import { BagLineItem, CartDrawer } from './components/CartDrawer';
 import {
+  BottomId,
+  FitSelection,
   GARMENTS,
   GarmentId,
   GarmentSize,
   INITIAL_BAG_ITEMS,
-  ModelFitId,
+  TopId,
+  getFitSummary,
 } from './data/mixtapeData';
 
 function buildInitialBag(): BagLineItem[] {
@@ -28,6 +31,11 @@ function buildInitialBag(): BagLineItem[] {
 }
 
 export function App() {
+  const [fit, setFit] = useState<FitSelection>({
+    top: 'cardigan',
+    bottom: 'denim',
+    beanie: false,
+  });
   const [activeGarmentId, setActiveGarmentId] = useState<GarmentId>('cardigan');
   const [bagItems, setBagItems] = useState<BagLineItem[]>(buildInitialBag);
   const [bagOpen, setBagOpen] = useState(false);
@@ -35,7 +43,8 @@ export function App() {
   const activeGarment =
     GARMENTS.find((g) => g.id === activeGarmentId) ?? GARMENTS[GARMENTS.length - 1];
   const activeTheme = activeGarment.theme;
-  const activeModelFit: ModelFitId = activeGarment.modelFit;
+  const activeModelFit =
+    fit.top === 'varsity' ? 'varsity' : fit.top === 'hoodie' ? 'hoodie' : 'base';
 
   // Sync full-page theme CSS variables & body background smoothly
   useEffect(() => {
@@ -55,11 +64,68 @@ export function App() {
     }
   };
 
+  // Smart layering: clicking a piece updates that slot on the model!
+  // Beanie toggles on/off; Cargos toggles cargos<->denim from dock (or sets cargos from grid);
+  // Tops swap the top slot while keeping current bottom + beanie!
   const handleTryOnGarment = (id: GarmentId, shouldScrollToHero = false) => {
-    setActiveGarmentId(id);
+    if (id === 'beanie') {
+      setFit((prev) => {
+        const nextBeanie = shouldScrollToHero ? true : !prev.beanie;
+        setActiveGarmentId(nextBeanie ? 'beanie' : prev.top);
+        return { ...prev, beanie: nextBeanie };
+      });
+    } else if (id === 'cargos') {
+      setFit((prev) => {
+        const nextBottom: BottomId = shouldScrollToHero
+          ? 'cargos'
+          : prev.bottom === 'cargos'
+          ? 'denim'
+          : 'cargos';
+        setActiveGarmentId(nextBottom === 'cargos' ? 'cargos' : prev.top);
+        return { ...prev, bottom: nextBottom };
+      });
+    } else if (id === 'cardigan' || id === 'hoodie' || id === 'varsity') {
+      setFit((prev) => ({ ...prev, top: id }));
+      setActiveGarmentId(id);
+    } else {
+      // sneakers spotlight
+      setActiveGarmentId('sneakers');
+    }
+
     if (shouldScrollToHero) {
       scrollTo('top');
     }
+  };
+
+  const handleSetFit = (next: FitSelection, themeId?: GarmentId) => {
+    setFit(next);
+    if (themeId) {
+      setActiveGarmentId(themeId);
+    } else if (next.beanie && !fit.beanie) {
+      setActiveGarmentId('beanie');
+    } else if (next.bottom === 'cargos' && fit.bottom !== 'cargos') {
+      setActiveGarmentId('cargos');
+    } else {
+      setActiveGarmentId(next.top);
+    }
+  };
+
+  const handleShuffleFit = () => {
+    const tops: TopId[] = ['cardigan', 'hoodie', 'varsity'];
+    const bottoms: BottomId[] = ['denim', 'cargos'];
+    const combos: FitSelection[] = [];
+    for (const top of tops) {
+      for (const bottom of bottoms) {
+        combos.push({ top, bottom, beanie: false });
+        combos.push({ top, bottom, beanie: true });
+      }
+    }
+    const others = combos.filter(
+      (c) => !(c.top === fit.top && c.bottom === fit.bottom && c.beanie === fit.beanie)
+    );
+    const pick = others[Math.floor(Math.random() * others.length)];
+    setFit(pick);
+    setActiveGarmentId(pick.beanie ? 'beanie' : pick.bottom === 'cargos' ? 'cargos' : pick.top);
   };
 
   const handleAddToBag = (
@@ -97,6 +163,12 @@ export function App() {
     }
   };
 
+  const handleAddFullFit = () => {
+    const { pieces } = getFitSummary(fit);
+    pieces.forEach((id) => handleAddToBag(id, 'M', false));
+    setBagOpen(true);
+  };
+
   const handleUpdateQty = (id: string, delta: number) => {
     setBagItems((prev) =>
       prev
@@ -121,15 +193,19 @@ export function App() {
 
       <main>
         <HeroStage
+          fit={fit}
           activeGarmentId={activeGarmentId}
-          activeModelFit={activeModelFit}
           activeTheme={activeTheme}
           onTryOnGarment={(id) => handleTryOnGarment(id, false)}
+          onSetFit={handleSetFit}
+          onShuffleFit={handleShuffleFit}
+          onAddFullFit={handleAddFullFit}
           onAddGarmentToBag={(id) => handleAddToBag(id, 'M', true)}
           onScrollToDrops={() => scrollTo('drops')}
         />
 
         <DropsGrid
+          fit={fit}
           activeGarmentId={activeGarmentId}
           activeModelFit={activeModelFit}
           activeTheme={activeTheme}

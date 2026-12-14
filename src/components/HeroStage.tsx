@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowDown, ChevronLeft, ChevronRight, Shuffle, Sparkles } from 'lucide-react';
 import {
+  ALL_FIT_ASSETS,
+  FitSelection,
   GARMENTS,
   GarmentId,
-  GarmentItem,
-  MODEL_FITS,
-  ModelFitId,
   ThemePalette,
+  getFitSummary,
+  getModelFitAsset,
 } from '../data/mixtapeData';
 import {
   CassetteSticker,
@@ -17,20 +18,25 @@ import {
 import { PaintSplotchBackdrop } from './PaintSplotchBackdrop';
 
 interface HeroStageProps {
+  fit: FitSelection;
   activeGarmentId: GarmentId;
-  activeModelFit: ModelFitId;
   activeTheme: ThemePalette;
   onTryOnGarment: (id: GarmentId) => void;
+  onSetFit: (next: FitSelection, themeId?: GarmentId) => void;
+  onShuffleFit: () => void;
+  onAddFullFit: () => void;
   onAddGarmentToBag: (id: GarmentId) => void;
   onScrollToDrops: () => void;
 }
 
 export const HeroStage: React.FC<HeroStageProps> = ({
+  fit,
   activeGarmentId,
-  activeModelFit,
   activeTheme,
   onTryOnGarment,
-  onAddGarmentToBag,
+  onSetFit,
+  onShuffleFit,
+  onAddFullFit,
   onScrollToDrops,
 }) => {
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -48,15 +54,22 @@ export const HeroStage: React.FC<HeroStageProps> = ({
   // Dock pointer magnification state
   const [pointerX, setPointerX] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<GarmentId | null>(null);
-  // Default resting spotlight rests on hoodie
-  const [restingDockId, setRestingDockId] = useState<GarmentId>('hoodie');
+  const [restingDockId, setRestingDockId] = useState<GarmentId>('cardigan');
   const [modelPopKey, setModelPopKey] = useState(0);
 
-  const activeGarment: GarmentItem =
-    GARMENTS.find((g) => g.id === activeGarmentId) ?? GARMENTS[GARMENTS.length - 1];
-  const currentModel = MODEL_FITS[activeModelFit];
+  const fitSummary = getFitSummary(fit);
+  const currentModelSrc = getModelFitAsset(fit);
+  const fitKey = `${fit.top}-${fit.bottom}-${fit.beanie ? 'beanie' : 'bare'}`;
 
-  // Bump spring pop key whenever activeModelFit or activeGarmentId triggers a swap
+  // Preload all 12 model outfit variations for instant zero-flicker swaps
+  useEffect(() => {
+    ALL_FIT_ASSETS.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
+
+  // Bump spring pop key whenever fit combination changes
   const triggerTryOn = useCallback(
     (id: GarmentId) => {
       setRestingDockId(id);
@@ -65,6 +78,11 @@ export const HeroStage: React.FC<HeroStageProps> = ({
     },
     [onTryOnGarment]
   );
+
+  const triggerShuffle = useCallback(() => {
+    setModelPopKey((k) => k + 1);
+    onShuffleFit();
+  }, [onShuffleFit]);
 
   // Keyboard arrow stepping across the dock
   const stepDock = (dir: -1 | 1) => {
@@ -286,43 +304,113 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           className="relative h-[78svh] sm:h-[86svh] lg:h-[88svh] max-h-[840px] flex items-end justify-center origin-bottom will-change-transform"
         >
           <img
-            key={`${activeModelFit}-${modelPopKey}`}
-            src={currentModel.image}
-            alt={currentModel.alt}
-            className={`${modelPopKey > 0 ? 'model-spring-enter ' : ''}h-full w-auto max-w-[92vw] object-contain object-bottom select-none`}
+            key={`${fitKey}-${modelPopKey}`}
+            src={currentModelSrc}
+            alt={fitSummary.alt}
+            className={`${modelPopKey > 0 ? 'model-spring-enter ' : ''}h-full w-auto max-w-[92vw] object-contain object-bottom select-none transition-transform duration-500`}
             style={{
               filter: 'drop-shadow(0 20px 28px rgba(17, 17, 17, 0.16))',
+              transform: activeGarmentId === 'sneakers' ? 'scale(1.045) translateY(-10px)' : undefined,
             }}
           />
         </div>
       </div>
 
-      {/* Interactive Bottom Stage: Editorial Readout + macOS-Dock Garment Bar (z-30) */}
+      {/* Interactive Bottom Stage: Editorial Mix & Match Readout + macOS-Dock Garment Bar (z-30) */}
       <div className="relative z-30 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 pb-6 sm:pb-8 lg:pb-9 pt-2 flex flex-col items-center gap-2.5 sm:gap-3 pointer-events-none">
         <div className="w-full flex items-end justify-center lg:justify-between gap-4">
-          {/* Desktop Left: Bold Ink-Bordered Editorial Look Card */}
-          <div className="hidden lg:flex pointer-events-auto flex-col items-start gap-1.5 bg-white border-2 border-[#111111] rounded-xl px-4 py-3 shadow-[3px_3px_0_#111111] min-w-[242px]">
-            <div className="flex items-center gap-2 text-[10px] font-extrabold tracking-[0.12em] uppercase text-[#111111]/65">
-              <span
-                className="w-2.5 h-2.5 border border-[#111111] transition-colors duration-300"
-                style={{ backgroundColor: activeTheme.accentHex }}
-              />
-              <span>{activeTheme.label} STUDIO</span>
+          {/* Desktop Left: Bold Ink-Bordered Mix & Match Studio Card */}
+          <div className="hidden lg:flex pointer-events-auto flex-col items-start gap-2 bg-white border-2 border-[#111111] rounded-xl px-4 py-3 shadow-[3px_3px_0_#111111] min-w-[276px]">
+            <div className="w-full flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-[0.12em] uppercase text-[#111111]/65">
+              <div className="flex items-center gap-2">
+                <span
+                  className="w-2.5 h-2.5 border border-[#111111] transition-colors duration-300"
+                  style={{ backgroundColor: activeTheme.accentHex }}
+                />
+                <span>{activeTheme.label} · 12 COMBOS</span>
+              </div>
+              <button
+                type="button"
+                onClick={triggerShuffle}
+                title="Shuffle random outfit"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#111111] bg-[#FFFDF8] hover:bg-[#111111] hover:text-white text-[#111111] transition-colors cursor-pointer"
+              >
+                <Shuffle className="w-3 h-3" />
+                <span>MIX</span>
+              </button>
             </div>
+
             <div className="font-fredoka font-bold text-base text-[#111111] leading-tight">
-              {activeGarment.lookTitle}
+              {fitSummary.title}
             </div>
-            <div className="flex items-center gap-3 mt-0.5">
+
+            {/* Compact Slot Mixer: Head / Top / Bottom */}
+            <div className="w-full grid grid-cols-3 gap-1 text-[10px] font-extrabold uppercase tracking-wider">
+              <button
+                type="button"
+                onClick={() => {
+                  setModelPopKey((k) => k + 1);
+                  onSetFit(
+                    { ...fit, beanie: !fit.beanie },
+                    !fit.beanie ? 'beanie' : fit.top
+                  );
+                }}
+                style={{
+                  backgroundColor: fit.beanie ? activeTheme.accentHex : '#F8F6F0',
+                  color: fit.beanie ? activeTheme.accentTextHex : '#111111',
+                }}
+                className="px-2 py-1 rounded border border-[#111111] transition-colors cursor-pointer text-center"
+              >
+                {fit.beanie ? '✓ Beanie' : '+ Beanie'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const order: Array<'cardigan' | 'hoodie' | 'varsity'> = [
+                    'cardigan',
+                    'hoodie',
+                    'varsity',
+                  ];
+                  const nextTop = order[(order.indexOf(fit.top) + 1) % order.length];
+                  setModelPopKey((k) => k + 1);
+                  onSetFit({ ...fit, top: nextTop }, nextTop);
+                }}
+                className="px-2 py-1 rounded border border-[#111111] bg-[#F8F6F0] hover:bg-[#111111] hover:text-white text-[#111111] transition-colors cursor-pointer text-center truncate"
+              >
+                Top: {fit.top}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextBot = fit.bottom === 'cargos' ? 'denim' : 'cargos';
+                  setModelPopKey((k) => k + 1);
+                  onSetFit(
+                    { ...fit, bottom: nextBot },
+                    nextBot === 'cargos' ? 'cargos' : fit.top
+                  );
+                }}
+                style={{
+                  backgroundColor:
+                    fit.bottom === 'cargos' ? activeTheme.accentHex : '#F8F6F0',
+                  color: fit.bottom === 'cargos' ? activeTheme.accentTextHex : '#111111',
+                }}
+                className="px-2 py-1 rounded border border-[#111111] transition-colors cursor-pointer text-center"
+              >
+                {fit.bottom === 'cargos' ? 'Cargos' : 'Denim'}
+              </button>
+            </div>
+
+            <div className="w-full flex items-center justify-between gap-3 pt-0.5">
               <span className="text-xs font-extrabold tracking-wide text-[#111111] tabular-nums">
-                ACTIVE FIT · ${activeGarment.lookPrice}
+                FIT · ${fitSummary.totalPrice}
               </span>
               <button
                 type="button"
-                onClick={() => onAddGarmentToBag(activeGarment.id)}
+                onClick={onAddFullFit}
                 style={{ color: activeTheme.accentHex }}
                 className="text-[11px] font-extrabold uppercase tracking-wider hover:underline cursor-pointer"
               >
-                + BAG PIECE
+                + BAG FULL FIT
               </button>
             </div>
           </div>
@@ -349,7 +437,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({
               {GARMENTS.map((item, idx) => {
                 const { scale, ty, zIndex } = getTileTransform(idx, item.id);
                 const showTryOn = badgeTargetId === item.id;
-                const isWorn = activeGarmentId === item.id;
+                const isWorn = fitSummary.pieces.includes(item.id);
+                const isThemeFocal = activeGarmentId === item.id;
 
                 return (
                   <div
@@ -385,7 +474,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                         className="w-full h-full object-contain select-none pointer-events-none"
                       />
 
-                      {/* Rectangular Editorial TRY ON Tag on Magnified Tile */}
+                      {/* Rectangular Editorial TRY ON / WORN Tag */}
                       {showTryOn && (
                         <span
                           style={{
@@ -394,17 +483,31 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                           }}
                           className="absolute -bottom-2.5 sm:-bottom-3 left-1/2 -translate-x-1/2 px-2 sm:px-2.5 py-0.5 rounded-[4px] border-2 border-[#111111] text-[8px] sm:text-[10px] font-extrabold tracking-wider uppercase whitespace-nowrap shadow-[2px_2px_0_#111111]"
                         >
-                          TRY ON
+                          {item.id === 'beanie'
+                            ? fit.beanie
+                              ? 'ON HEAD'
+                              : 'PUT ON'
+                            : item.id === 'cargos'
+                            ? fit.bottom === 'cargos'
+                              ? 'WORN'
+                              : 'SWAP ON'
+                            : isWorn
+                            ? 'WORN'
+                            : 'TRY ON'}
                         </span>
                       )}
                     </button>
 
-                    {/* Active Square Indicator */}
+                    {/* Active Square Indicator for every piece currently worn */}
                     <span
                       aria-hidden="true"
                       className="mt-1.5 w-2 h-2 border border-[#111111] transition-transform duration-300"
                       style={{
-                        backgroundColor: isWorn ? activeTheme.accentHex : 'transparent',
+                        backgroundColor: isWorn
+                          ? isThemeFocal
+                            ? activeTheme.accentHex
+                            : '#111111'
+                          : 'transparent',
                         borderColor: isWorn ? '#111111' : 'transparent',
                         transform: isWorn ? 'scale(1)' : 'scale(0.4)',
                       }}
@@ -424,8 +527,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({
             </button>
           </div>
 
-          {/* Desktop Right: Chunky Ink-Bordered Shop Drops Action */}
-          <div className="hidden lg:flex pointer-events-auto flex-col items-end gap-1.5 min-w-[242px]">
+          {/* Desktop Right: Shuffle + Chunky Ink-Bordered Shop Drops Action */}
+          <div className="hidden lg:flex pointer-events-auto flex-col items-end gap-2 min-w-[242px]">
             <button
               type="button"
               onClick={onScrollToDrops}

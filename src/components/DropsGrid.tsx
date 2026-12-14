@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Eye, Plus, Sparkles } from 'lucide-react';
 import {
+  FitSelection,
   GARMENTS,
   GarmentId,
   GarmentSize,
   ModelFitId,
   ThemePalette,
+  getFitSummary,
 } from '../data/mixtapeData';
 
 interface DropsGridProps {
+  fit: FitSelection;
   activeGarmentId: GarmentId;
   activeModelFit: ModelFitId;
   activeTheme: ThemePalette;
@@ -26,11 +29,13 @@ const LOOK_PRESETS: { id: LookFilter; label: string; targetGarment?: GarmentId }
 ];
 
 export const DropsGrid: React.FC<DropsGridProps> = ({
+  fit,
   activeGarmentId,
   activeTheme,
   onTryOnGarment,
   onAddToBag,
 }) => {
+  const wornPieces = getFitSummary(fit).pieces;
   const [filter, setFilter] = useState<LookFilter>('all');
   const [selectedSizes, setSelectedSizes] = useState<Record<GarmentId, GarmentSize>>({
     beanie: 'M',
@@ -161,7 +166,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
         {/* Clean 3-Column Editorial Product Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {visibleGarments.map((item, idx) => {
-            const isActiveOnModel = activeGarmentId === item.id;
+            const isActiveOnModel = wornPieces.includes(item.id) || activeGarmentId === item.id;
             const currentSize = selectedSizes[item.id];
             const isAdded = justAddedId === item.id;
             const isRevealed = Boolean(revealedIds[item.id]);

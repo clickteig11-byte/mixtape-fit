@@ -7,6 +7,14 @@ export type GarmentId =
   | 'cardigan';
 
 export type ModelFitId = 'base' | 'hoodie' | 'varsity';
+export type TopId = 'cardigan' | 'hoodie' | 'varsity';
+export type BottomId = 'denim' | 'cargos';
+
+export interface FitSelection {
+  top: TopId;
+  bottom: BottomId;
+  beanie: boolean;
+}
 
 export type GarmentSize = 'XS' | 'S' | 'M' | 'L' | 'XL';
 
@@ -264,3 +272,72 @@ export const INITIAL_BAG_ITEMS = [
     qty: 1,
   },
 ];
+
+export function getModelFitAsset(fit: FitSelection): string {
+  if (!fit.beanie) {
+    if (fit.top === 'cardigan' && fit.bottom === 'denim') return '/assets/model-base-fit.png';
+    if (fit.top === 'hoodie' && fit.bottom === 'denim') return '/assets/model-hoodie-fit.png';
+    if (fit.top === 'varsity' && fit.bottom === 'cargos') return '/assets/model-varsity-fit.png';
+    return `/assets/model-${fit.top}-${fit.bottom}.png`;
+  }
+  return `/assets/model-${fit.top}-${fit.bottom}-beanie.png`;
+}
+
+export const ALL_FIT_ASSETS: string[] = [
+  '/assets/model-base-fit.png',
+  '/assets/model-hoodie-fit.png',
+  '/assets/model-varsity-fit.png',
+  '/assets/model-cardigan-denim-beanie.png',
+  '/assets/model-cardigan-cargos.png',
+  '/assets/model-cardigan-cargos-beanie.png',
+  '/assets/model-hoodie-denim-beanie.png',
+  '/assets/model-hoodie-cargos.png',
+  '/assets/model-hoodie-cargos-beanie.png',
+  '/assets/model-varsity-denim.png',
+  '/assets/model-varsity-denim-beanie.png',
+  '/assets/model-varsity-cargos-beanie.png',
+];
+
+const TOP_LABELS: Record<TopId, string> = {
+  cardigan: 'Stripe Cardigan',
+  hoodie: 'Mustard Hoodie',
+  varsity: 'Pine Varsity',
+};
+
+const BOTTOM_LABELS: Record<BottomId, string> = {
+  denim: 'Carpenter Denim',
+  cargos: 'Olive Cargos',
+};
+
+export function getFitSummary(fit: FitSelection): {
+  title: string;
+  alt: string;
+  pieces: GarmentId[];
+  totalPrice: number;
+} {
+  const pieces: GarmentId[] = [fit.top];
+  if (fit.bottom === 'cargos') pieces.push('cargos');
+  if (fit.beanie) pieces.push('beanie');
+  pieces.push('sneakers');
+
+  const topPrice = GARMENTS.find((g) => g.id === fit.top)?.price ?? 0;
+  const bottomPrice =
+    fit.bottom === 'cargos'
+      ? GARMENTS.find((g) => g.id === 'cargos')?.price ?? 0
+      : 98; // Carpenter Denim studio base
+  const beaniePrice = fit.beanie ? GARMENTS.find((g) => g.id === 'beanie')?.price ?? 0 : 0;
+  const sneakersPrice = GARMENTS.find((g) => g.id === 'sneakers')?.price ?? 0;
+
+  const titleParts = [TOP_LABELS[fit.top], BOTTOM_LABELS[fit.bottom]];
+  if (fit.beanie) titleParts.push('Beanie');
+
+  return {
+    title: titleParts.join(' + '),
+    alt: `Model wearing ${TOP_LABELS[fit.top]}, ${BOTTOM_LABELS[fit.bottom]}${
+      fit.beanie ? ', Stripe Rib Beanie' : ''
+    }, and Orbit Suede Runners`,
+    pieces,
+    totalPrice: topPrice + bottomPrice + beaniePrice + sneakersPrice,
+  };
+}
+
