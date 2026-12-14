@@ -62,7 +62,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     >
       <nav
         aria-label="Primary Navigation"
-        className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-3.5 sm:py-5 flex items-center justify-between gap-2 sm:gap-4"
+        className="mix-intro-nav max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-3.5 sm:py-5 flex items-center justify-between gap-2 sm:gap-4"
       >
         {/* Left: Cassette Icon + Bold MIXTAPE Wordmark */}
         <a
@@ -71,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             e.preventDefault();
             onScrollTo('top');
           }}
-          className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] rounded-lg"
+          className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] rounded-lg transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
         >
           <CassetteLogoIcon accentHex={theme.accentHex} />
           <span className="font-fredoka font-bold text-lg sm:text-2xl tracking-tight text-[#111111]">
@@ -114,9 +114,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           style={{
             backgroundColor: theme.accentHex,
             color: theme.accentTextHex,
-            transition: 'background-color 450ms ease, transform 150ms ease',
+            transition: 'background-color 450ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease',
           }}
-          className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-lg border-2 border-[#111111] text-[10px] sm:text-xs font-extrabold tracking-wider shadow-[2px_2px_0_#111111] hover:-translate-y-0.5 active:translate-y-0 whitespace-nowrap tabular-nums shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-lg border-2 border-[#111111] text-[10px] sm:text-xs font-extrabold tracking-wider shadow-[2px_2px_0_#111111] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] whitespace-nowrap tabular-nums shrink-0 cursor-pointer"
         >
           <ShoppingBag className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
           <span>BAG ({cartCount})</span>

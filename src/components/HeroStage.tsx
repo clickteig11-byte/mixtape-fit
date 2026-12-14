@@ -258,7 +258,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           ref={sticker1Ref}
           className="hidden sm:block absolute top-24 lg:top-28 left-5 lg:left-12 w-28 sm:w-32 lg:w-40 -rotate-6 will-change-transform"
         >
-          <CassetteSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          <div className="mix-intro-sticker" style={{ animationDelay: '320ms' }}>
+            <CassetteSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          </div>
         </div>
 
         {/* 2. 480GSM Heavyweight Woven Tag (Upper Right) */}
@@ -266,7 +268,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           ref={sticker2Ref}
           className="hidden sm:block absolute top-24 lg:top-32 right-5 lg:right-12 w-28 sm:w-32 lg:w-40 rotate-6 will-change-transform"
         >
-          <HeavyweightTagSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          <div className="mix-intro-sticker" style={{ animationDelay: '390ms' }}>
+            <HeavyweightTagSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          </div>
         </div>
 
         {/* 3. MIXED IN BK // DROP 04 Postage Label (Mid Left) */}
@@ -274,7 +278,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           ref={sticker3Ref}
           className="hidden lg:block absolute bottom-44 left-8 xl:left-14 w-40 xl:w-44 -rotate-3 will-change-transform"
         >
-          <PostageVinylSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          <div className="mix-intro-sticker" style={{ animationDelay: '460ms' }}>
+            <PostageVinylSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          </div>
         </div>
 
         {/* 4. Crisp Starburst Accent Near Active Garment (Mid Right) */}
@@ -282,7 +288,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           ref={sticker4Ref}
           className="hidden md:block absolute bottom-48 right-8 lg:right-16 w-16 lg:w-20 rotate-12 will-change-transform"
         >
-          <StarburstAccentSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          <div className="mix-intro-sticker" style={{ animationDelay: '530ms' }}>
+            <StarburstAccentSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+          </div>
         </div>
       </div>
 
@@ -292,8 +300,22 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           ref={headlineRef}
           className="font-fredoka font-bold uppercase text-[#111111] text-[clamp(3.6rem,16vw,13.5rem)] sm:text-[clamp(5rem,14vw,13.5rem)] leading-[0.88] tracking-[-0.025em] text-center select-none will-change-transform"
         >
-          <span className="block whitespace-nowrap">MIX IT.</span>
-          <span className="block whitespace-nowrap">LAYER IT.</span>
+          <span className="block overflow-hidden">
+            <span
+              className="block whitespace-nowrap mix-intro-headline-line"
+              style={{ animationDelay: '100ms' }}
+            >
+              MIX IT.
+            </span>
+          </span>
+          <span className="block overflow-hidden">
+            <span
+              className="block whitespace-nowrap mix-intro-headline-line"
+              style={{ animationDelay: '190ms' }}
+            >
+              LAYER IT.
+            </span>
+          </span>
         </h1>
       </div>
 
@@ -303,16 +325,18 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           ref={modelWrapRef}
           className="relative h-[78svh] sm:h-[86svh] lg:h-[88svh] max-h-[840px] flex items-end justify-center origin-bottom will-change-transform"
         >
-          <img
-            key={`${fitKey}-${modelPopKey}`}
-            src={currentModelSrc}
-            alt={fitSummary.alt}
-            className={`${modelPopKey > 0 ? 'model-spring-enter ' : ''}h-full w-auto max-w-[92vw] object-contain object-bottom select-none transition-transform duration-500`}
-            style={{
-              filter: 'drop-shadow(0 20px 28px rgba(17, 17, 17, 0.16))',
-              transform: activeGarmentId === 'sneakers' ? 'scale(1.045) translateY(-10px)' : undefined,
-            }}
-          />
+          <div className="h-full flex items-end justify-center origin-bottom mix-intro-model">
+            <img
+              key={`${fitKey}-${modelPopKey}`}
+              src={currentModelSrc}
+              alt={fitSummary.alt}
+              className={`${modelPopKey > 0 ? 'model-spring-enter ' : ''}h-full w-auto max-w-[92vw] object-contain object-bottom select-none transition-transform duration-500`}
+              style={{
+                filter: 'drop-shadow(0 20px 28px rgba(17, 17, 17, 0.16))',
+                transform: activeGarmentId === 'sneakers' ? 'scale(1.045) translateY(-10px)' : undefined,
+              }}
+            />
+          </div>
         </div>
       </div>
 
@@ -320,7 +344,10 @@ export const HeroStage: React.FC<HeroStageProps> = ({
       <div className="relative z-30 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 pb-6 sm:pb-8 lg:pb-9 pt-2 flex flex-col items-center gap-2.5 sm:gap-3 pointer-events-none">
         <div className="w-full flex items-end justify-center lg:justify-between gap-4">
           {/* Desktop Left: Bold Ink-Bordered Mix & Match Studio Card */}
-          <div className="hidden lg:flex pointer-events-auto flex-col items-start gap-2 bg-white border-2 border-[#111111] rounded-xl px-4 py-3 shadow-[3px_3px_0_#111111] min-w-[276px]">
+          <div
+            className="hidden lg:flex pointer-events-auto flex-col items-start gap-2 bg-white border-2 border-[#111111] rounded-xl px-4 py-3 shadow-[3px_3px_0_#111111] min-w-[276px] mix-intro-bottom"
+            style={{ animationDelay: '360ms' }}
+          >
             <div className="w-full flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-[0.12em] uppercase text-[#111111]/65">
               <div className="flex items-center gap-2">
                 <span
@@ -333,7 +360,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                 type="button"
                 onClick={triggerShuffle}
                 title="Shuffle random outfit"
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#111111] bg-[#FFFDF8] hover:bg-[#111111] hover:text-white text-[#111111] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#111111] bg-[#FFFDF8] hover:bg-[#111111] hover:text-white text-[#111111] transition-all duration-150 active:scale-95 cursor-pointer"
               >
                 <Shuffle className="w-3 h-3" />
                 <span>MIX</span>
@@ -359,7 +386,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                   backgroundColor: fit.beanie ? activeTheme.accentHex : '#F8F6F0',
                   color: fit.beanie ? activeTheme.accentTextHex : '#111111',
                 }}
-                className="px-2 py-1 rounded border border-[#111111] transition-colors cursor-pointer text-center"
+                className="px-2 py-1 rounded border border-[#111111] transition-all duration-150 active:scale-95 cursor-pointer text-center"
               >
                 {fit.beanie ? '✓ Beanie' : '+ Beanie'}
               </button>
@@ -375,7 +402,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                   setModelPopKey((k) => k + 1);
                   onSetFit({ ...fit, top: nextTop }, nextTop);
                 }}
-                className="px-2 py-1 rounded border border-[#111111] bg-[#F8F6F0] hover:bg-[#111111] hover:text-white text-[#111111] transition-colors cursor-pointer text-center truncate"
+                className="px-2 py-1 rounded border border-[#111111] bg-[#F8F6F0] hover:bg-[#111111] hover:text-white text-[#111111] transition-all duration-150 active:scale-95 cursor-pointer text-center truncate"
               >
                 Top: {fit.top}
               </button>
@@ -394,7 +421,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                     fit.bottom === 'cargos' ? activeTheme.accentHex : '#F8F6F0',
                   color: fit.bottom === 'cargos' ? activeTheme.accentTextHex : '#111111',
                 }}
-                className="px-2 py-1 rounded border border-[#111111] transition-colors cursor-pointer text-center"
+                className="px-2 py-1 rounded border border-[#111111] transition-all duration-150 active:scale-95 cursor-pointer text-center"
               >
                 {fit.bottom === 'cargos' ? 'Cargos' : 'Denim'}
               </button>
@@ -408,7 +435,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                 type="button"
                 onClick={onAddFullFit}
                 style={{ color: activeTheme.accentHex }}
-                className="text-[11px] font-extrabold uppercase tracking-wider hover:underline cursor-pointer"
+                className="text-[11px] font-extrabold uppercase tracking-wider hover:underline active:scale-95 transition-transform cursor-pointer"
               >
                 + BAG FULL FIT
               </button>
@@ -416,12 +443,15 @@ export const HeroStage: React.FC<HeroStageProps> = ({
           </div>
 
           {/* Center: macOS-Dock Garment Try-On Bar */}
-          <div className="pointer-events-auto flex items-center gap-2.5">
+          <div
+            className="pointer-events-auto flex items-center gap-2.5 mix-intro-bottom"
+            style={{ animationDelay: '400ms' }}
+          >
             <button
               type="button"
               onClick={() => stepDock(-1)}
               aria-label="Try previous garment"
-              className="hidden sm:flex w-9 h-9 rounded-lg bg-white hover:bg-[#FFF6DF] border-2 border-[#111111] items-center justify-center shadow-[3px_3px_0_#111111] text-[#111111] transition-colors cursor-pointer"
+              className="hidden sm:flex w-9 h-9 rounded-lg bg-white hover:bg-[#FFF6DF] border-2 border-[#111111] items-center justify-center shadow-[3px_3px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] text-[#111111] transition-all duration-150 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -481,7 +511,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
                             backgroundColor: activeTheme.accentHex,
                             color: activeTheme.accentTextHex,
                           }}
-                          className="absolute -bottom-2.5 sm:-bottom-3 left-1/2 -translate-x-1/2 px-2 sm:px-2.5 py-0.5 rounded-[4px] border-2 border-[#111111] text-[8px] sm:text-[10px] font-extrabold tracking-wider uppercase whitespace-nowrap shadow-[2px_2px_0_#111111]"
+                          className="mix-badge-pop absolute -bottom-2.5 sm:-bottom-3 left-1/2 -translate-x-1/2 px-2 sm:px-2.5 py-0.5 rounded-[4px] border-2 border-[#111111] text-[8px] sm:text-[10px] font-extrabold tracking-wider uppercase whitespace-nowrap shadow-[2px_2px_0_#111111]"
                         >
                           {item.id === 'beanie'
                             ? fit.beanie
@@ -521,18 +551,21 @@ export const HeroStage: React.FC<HeroStageProps> = ({
               type="button"
               onClick={() => stepDock(1)}
               aria-label="Try next garment"
-              className="hidden sm:flex w-9 h-9 rounded-lg bg-white hover:bg-[#FFF6DF] border-2 border-[#111111] items-center justify-center shadow-[3px_3px_0_#111111] text-[#111111] transition-colors cursor-pointer"
+              className="hidden sm:flex w-9 h-9 rounded-lg bg-white hover:bg-[#FFF6DF] border-2 border-[#111111] items-center justify-center shadow-[3px_3px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] text-[#111111] transition-all duration-150 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
 
           {/* Desktop Right: Shuffle + Chunky Ink-Bordered Shop Drops Action */}
-          <div className="hidden lg:flex pointer-events-auto flex-col items-end gap-2 min-w-[242px]">
+          <div
+            className="hidden lg:flex pointer-events-auto flex-col items-end gap-2 min-w-[242px] mix-intro-bottom"
+            style={{ animationDelay: '440ms' }}
+          >
             <button
               type="button"
               onClick={onScrollToDrops}
-              className="inline-flex items-center gap-2 bg-white hover:bg-[#FFF6DF] border-2 border-[#111111] rounded-lg px-4 py-2.5 text-xs font-extrabold tracking-wider text-[#111111] shadow-[3px_3px_0_#111111] hover:-translate-y-0.5 transition-transform cursor-pointer"
+              className="inline-flex items-center gap-2 bg-white hover:bg-[#FFF6DF] border-2 border-[#111111] rounded-lg px-4 py-2.5 text-xs font-extrabold tracking-wider text-[#111111] shadow-[3px_3px_0_#111111] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] transition-all duration-150 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" style={{ color: activeTheme.accentHex }} />
               <span>SHOP DROP 04</span>

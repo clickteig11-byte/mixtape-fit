@@ -72,8 +72,131 @@ body {
   animation: modelSpringPop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Choreographed editorial page-load sequence (~950ms total) */
+@keyframes mixSplotchBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mixHeadlineMaskReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mixNavEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mixModelEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mixStickerPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.74);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mixBottomRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mixBadgePop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.mix-intro-bloom {
+  animation: mixSplotchBloom 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mix-intro-headline-line {
+  animation: mixHeadlineMaskReveal 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mix-intro-nav {
+  animation: mixNavEnter 520ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.mix-intro-model {
+  animation: mixModelEnter 660ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.mix-intro-sticker {
+  animation: mixStickerPop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mix-intro-bottom {
+  animation: mixBottomRise 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mix-badge-pop {
+  animation: mixBadgePop 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .model-spring-enter {
-    animation: none;
+  .model-spring-enter,
+  .mix-intro-bloom,
+  .mix-intro-headline-line,
+  .mix-intro-nav,
+  .mix-intro-model,
+  .mix-intro-sticker,
+  .mix-intro-bottom,
+  .mix-badge-pop {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .mix-badge-pop {
+    transform: translateX(-50%) !important;
   }
 }

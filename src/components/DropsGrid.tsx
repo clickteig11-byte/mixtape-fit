@@ -46,11 +46,35 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
     cardigan: 'M',
   });
   const [justAddedId, setJustAddedId] = useState<GarmentId | null>(null);
+  const [headerRevealed, setHeaderRevealed] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const headerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   const visibleGarments =
     filter === 'all' ? GARMENTS : GARMENTS.filter((g) => g.modelFit === filter);
+
+  // Header scroll-reveal
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setHeaderRevealed(true);
+      return;
+    }
+    const el = headerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setHeaderRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Clean IntersectionObserver scroll-reveal for Lookbook Drop cards
   useEffect(() => {
@@ -76,15 +100,15 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
     );
 
-    cardRefs.current.forEach((el) => {
+    cardRefs.current.slice(0, visibleGarments.length).forEach((el) => {
       if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
-  }, [filter]);
+  }, [filter, visibleGarments.length]);
 
   const handleSizePick = (id: GarmentId, size: GarmentSize) => {
     setSelectedSizes((prev) => ({ ...prev, [id]: size }));
@@ -106,7 +130,12 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
     >
       <div className="max-w-[1340px] mx-auto">
         {/* Editorial Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
+        <div
+          ref={headerRef}
+          className={`flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14 transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            headerRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+          }`}
+        >
           <div>
             <div
               className="inline-flex items-center gap-2 rounded-[4px] border-2 border-[#111111] px-3 py-1 text-[11px] font-extrabold tracking-[0.1em] uppercase mb-4 shadow-[2px_2px_0_#111111] transition-colors duration-500"
@@ -150,10 +179,10 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                     backgroundColor: active ? activeTheme.accentHex : '#FFFFFF',
                     color: active ? activeTheme.accentTextHex : '#111111',
                   }}
-                  className={`px-3.5 py-2 rounded-lg text-[11px] font-extrabold tracking-wider uppercase whitespace-nowrap transition-colors duration-200 border-2 border-[#111111] cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-lg text-[11px] font-extrabold tracking-wider uppercase whitespace-nowrap transition-all duration-200 border-2 border-[#111111] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] ${
                     active
                       ? 'shadow-[3px_3px_0_#111111]'
-                      : 'shadow-[2px_2px_0_#111111] hover:bg-[#FFF6DF]'
+                      : 'shadow-[2px_2px_0_#111111] hover:bg-[#FFF6DF] hover:-translate-y-0.5'
                   }`}
                 >
                   {preset.label}
@@ -181,8 +210,10 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                 style={{
                   transitionDelay: `${(idx % 3) * 75}ms`,
                 }}
-                className={`group bg-white rounded-2xl border-2 border-[#111111] p-5 sm:p-6 shadow-[4px_4px_0_#111111] hover:shadow-[6px_6px_0_#111111] hover:-translate-y-0.5 transition-all duration-500 flex flex-col justify-between ${
-                  isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
+                className={`group bg-white rounded-2xl border-2 border-[#111111] p-5 sm:p-6 shadow-[4px_4px_0_#111111] hover:shadow-[6px_6px_0_#111111] hover:-translate-y-1 transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col justify-between ${
+                  isRevealed
+                    ? 'opacity-100 translate-y-0 scale-100'
+                    : 'opacity-0 translate-y-7 scale-[0.97]'
                 }`}
               >
                 <div>
@@ -223,7 +254,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="relative z-10 max-h-[84%] max-w-[84%] object-contain group-hover:scale-105 transition-transform duration-300 select-none"
+                      className="relative z-10 max-h-[84%] max-w-[84%] object-contain group-hover:scale-[1.06] group-hover:-rotate-1 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] select-none"
                       style={{
                         filter: 'drop-shadow(0 12px 16px rgba(17, 17, 17, 0.16))',
                       }}
@@ -278,7 +309,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                                   }
                                 : undefined
                             }
-                            className={`w-8 h-7 rounded-md text-[11px] font-extrabold border-2 border-[#111111] transition-colors cursor-pointer ${
+                            className={`w-8 h-7 rounded-md text-[11px] font-extrabold border-2 border-[#111111] transition-all duration-150 active:scale-95 cursor-pointer ${
                               selected
                                 ? 'shadow-[2px_2px_0_rgba(17,17,17,0.35)]'
                                 : 'bg-white text-[#111111] hover:bg-[#FFF6DF]'
@@ -295,7 +326,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                     <button
                       type="button"
                       onClick={() => onTryOnGarment(item.id, true)}
-                      className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#111111] bg-white hover:bg-[#FFF6DF] text-[#111111] py-2.5 px-3 text-[11px] font-extrabold tracking-wider uppercase shadow-[3px_3px_0_#111111] transition-colors cursor-pointer"
+                      className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#111111] bg-white hover:bg-[#FFF6DF] text-[#111111] py-2.5 px-3 text-[11px] font-extrabold tracking-wider uppercase shadow-[3px_3px_0_#111111] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] transition-all duration-150 cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>TRY ON</span>
@@ -308,7 +339,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
                         backgroundColor: isAdded ? '#111111' : activeTheme.accentHex,
                         color: '#FFFFFF',
                       }}
-                      className="col-span-3 inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#111111] py-2.5 px-4 text-[11px] font-extrabold tracking-wider uppercase shadow-[3px_3px_0_#111111] hover:brightness-95 active:translate-y-0.5 transition-colors cursor-pointer"
+                      className="col-span-3 inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#111111] py-2.5 px-4 text-[11px] font-extrabold tracking-wider uppercase shadow-[3px_3px_0_#111111] hover:-translate-y-0.5 hover:brightness-95 active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] transition-all duration-150 cursor-pointer"
                     >
                       {isAdded ? (
                         <>

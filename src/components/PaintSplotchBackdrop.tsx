@@ -28,6 +28,10 @@ export const PaintSplotchBackdrop: React.FC<PaintSplotchBackdropProps> = ({
         ref={backLayerRef}
         className="absolute w-[min(115vw,760px)] sm:w-[min(92vw,880px)] lg:w-[min(68vw,960px)] aspect-[11/9] flex items-center justify-center will-change-transform"
       >
+        <div
+          className="w-full h-full mix-intro-bloom"
+          style={{ animationDelay: '0ms' }}
+        >
         <svg
           viewBox="0 0 1100 900"
           className="w-full h-full overflow-visible"
@@ -94,6 +98,7 @@ export const PaintSplotchBackdrop: React.FC<PaintSplotchBackdropProps> = ({
             filter="url(#mixtape-gouache-edge)"
           />
         </svg>
+        </div>
       </div>
 
       {/* Layer 2: Sweeping Dry-Brush Strokes & Secondary Wash */}
@@ -101,6 +106,10 @@ export const PaintSplotchBackdrop: React.FC<PaintSplotchBackdropProps> = ({
         ref={midLayerRef}
         className="absolute w-[min(120vw,820px)] sm:w-[min(98vw,940px)] lg:w-[min(74vw,1040px)] aspect-[11/9] flex items-center justify-center will-change-transform"
       >
+        <div
+          className="w-full h-full mix-intro-bloom"
+          style={{ animationDelay: '80ms' }}
+        >
         <svg
           viewBox="0 0 1100 900"
           className="w-full h-full overflow-visible"
@@ -141,6 +150,7 @@ export const PaintSplotchBackdrop: React.FC<PaintSplotchBackdropProps> = ({
             style={{ transition: 'fill 520ms cubic-bezier(0.22, 1, 0.36, 1)' }}
           />
         </svg>
+        </div>
       </div>
 
       {/* Layer 3: Organic Paint Splatter Droplets & Flecks */}
@@ -148,6 +158,10 @@ export const PaintSplotchBackdrop: React.FC<PaintSplotchBackdropProps> = ({
         ref={splatterLayerRef}
         className="absolute w-[min(125vw,860px)] sm:w-[min(102vw,980px)] lg:w-[min(78vw,1080px)] aspect-[11/9] flex items-center justify-center will-change-transform"
       >
+        <div
+          className="w-full h-full mix-intro-bloom"
+          style={{ animationDelay: '160ms' }}
+        >
         <svg
           viewBox="0 0 1100 900"
           className="w-full h-full overflow-visible"
@@ -240,6 +254,7 @@ export const PaintSplotchBackdrop: React.FC<PaintSplotchBackdropProps> = ({
           />
           <circle cx="192" cy="798" r="5.5" fill="#111111" fillOpacity="0.2" />
         </svg>
+        </div>
       </div>
     </div>
   );
