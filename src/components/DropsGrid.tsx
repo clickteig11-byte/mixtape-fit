@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Eye, Plus, Sparkles } from 'lucide-react';
 import {
   GARMENTS,
@@ -41,9 +41,45 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
     cardigan: 'M',
   });
   const [justAddedId, setJustAddedId] = useState<GarmentId | null>(null);
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   const visibleGarments =
     filter === 'all' ? GARMENTS : GARMENTS.filter((g) => g.modelFit === filter);
+
+  // Clean IntersectionObserver scroll-reveal for Lookbook Drop cards
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      const all: Record<string, boolean> = {};
+      visibleGarments.forEach((g) => {
+        all[g.id] = true;
+      });
+      setRevealedIds(all);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('data-garment-id');
+            if (id) {
+              setRevealedIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+            }
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    cardRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [filter]);
 
   const handleSizePick = (id: GarmentId, size: GarmentSize) => {
     setSelectedSizes((prev) => ({ ...prev, [id]: size }));
@@ -124,28 +160,45 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
 
         {/* Clean 3-Column Editorial Product Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {visibleGarments.map((item) => {
+          {visibleGarments.map((item, idx) => {
             const isActiveOnModel = activeGarmentId === item.id;
             const currentSize = selectedSizes[item.id];
             const isAdded = justAddedId === item.id;
+            const isRevealed = Boolean(revealedIds[item.id]);
 
             return (
               <article
                 key={item.id}
-                className="group bg-white rounded-2xl border-2 border-[#111111] p-5 sm:p-6 shadow-[4px_4px_0_#111111] hover:shadow-[6px_6px_0_#111111] hover:-translate-y-0.5 transition-transform duration-200 flex flex-col justify-between"
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                data-garment-id={item.id}
+                style={{
+                  transitionDelay: `${(idx % 3) * 75}ms`,
+                }}
+                className={`group bg-white rounded-2xl border-2 border-[#111111] p-5 sm:p-6 shadow-[4px_4px_0_#111111] hover:shadow-[6px_6px_0_#111111] hover:-translate-y-0.5 transition-all duration-500 flex flex-col justify-between ${
+                  isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
+                }`}
               >
                 <div>
-                  {/* Visual Studio Product Stage (Solid Color-Block Backdrop, Zero Gradients) */}
+                  {/* Visual Studio Product Stage (Organic Paint-Splotch Backdrop) */}
                   <div
                     style={{ backgroundColor: item.theme.cardStageHex }}
                     className="relative aspect-[4/3] rounded-xl border-2 border-[#111111] flex items-center justify-center p-6 overflow-hidden transition-colors duration-300"
                   >
-                    {/* Solid Geometric Studio Circle Behind Garment */}
-                    <div
+                    {/* Organic Hand-Painted Paint-Splotch Behind Garment */}
+                    <svg
                       aria-hidden="true"
-                      style={{ backgroundColor: item.theme.stageBlockHex }}
-                      className="pointer-events-none absolute w-36 h-36 sm:w-40 sm:h-40 rounded-full border-2 border-[#111111]/20 opacity-45 group-hover:opacity-80 group-hover:scale-110 transition-transform duration-300"
-                    />
+                      viewBox="0 0 240 200"
+                      className="pointer-events-none absolute w-48 h-44 sm:w-52 sm:h-48 opacity-45 group-hover:opacity-80 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300"
+                    >
+                      <path
+                        d="M54 44 C76 20, 118 16, 148 30 C176 42, 206 38, 214 70 C222 104, 202 146, 174 166 C146 186, 102 184, 70 166 C36 146, 18 110, 28 76 C34 56, 42 54, 54 44 Z"
+                        fill={item.theme.stageBlockHex}
+                      />
+                      <circle cx="212" cy="40" r="8" fill={item.theme.accentHex} fillOpacity="0.65" />
+                      <circle cx="26" cy="152" r="6" fill={item.theme.stageBlockHex} />
+                    </svg>
 
                     {/* Top Left Colorway Tag / Active Editorial Tag */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">

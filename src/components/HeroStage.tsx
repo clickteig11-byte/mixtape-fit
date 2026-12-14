@@ -14,6 +14,7 @@ import {
   PostageVinylSticker,
   StarburstAccentSticker,
 } from './StreetwearStickers';
+import { PaintSplotchBackdrop } from './PaintSplotchBackdrop';
 
 interface HeroStageProps {
   activeGarmentId: GarmentId;
@@ -34,6 +35,13 @@ export const HeroStage: React.FC<HeroStageProps> = ({
 }) => {
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const modelWrapRef = useRef<HTMLDivElement>(null);
+  const backSplotchRef = useRef<HTMLDivElement>(null);
+  const midSplotchRef = useRef<HTMLDivElement>(null);
+  const splatterSplotchRef = useRef<HTMLDivElement>(null);
+  const sticker1Ref = useRef<HTMLDivElement>(null);
+  const sticker2Ref = useRef<HTMLDivElement>(null);
+  const sticker3Ref = useRef<HTMLDivElement>(null);
+  const sticker4Ref = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -65,7 +73,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
     triggerTryOn(GARMENTS[nextIdx].id);
   };
 
-  // Smooth 2.5D pointer parallax separating model foreground from solid Fredoka background text
+  // Smooth 2.5D pointer + scroll-driven parallax (zero React re-renders)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
@@ -75,6 +83,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({
     let targetMY = 0;
     let curMX = 0;
     let curMY = 0;
+    let targetSY = window.scrollY || 0;
+    let curSY = targetSY;
 
     const handleMove = (e: PointerEvent) => {
       if (e.pointerType === 'coarse') return;
@@ -82,24 +92,69 @@ export const HeroStage: React.FC<HeroStageProps> = ({
       targetMY = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
     };
 
+    const handleScroll = () => {
+      targetSY = window.scrollY || 0;
+    };
+
     const tick = () => {
       curMX += (targetMX - curMX) * 0.085;
       curMY += (targetMY - curMY) * 0.085;
+      curSY += (targetSY - curSY) * 0.14;
 
-      if (headlineRef.current) {
-        headlineRef.current.style.transform = `translate3d(${(-curMX * 9).toFixed(2)}px, ${(-curMY * 6).toFixed(2)}px, 0)`;
+      const vh = window.innerHeight || 900;
+      const scrollProgress = Math.min(Math.max(curSY / vh, 0), 1.2);
+
+      // Paint splotches drift at distinct parallax speeds
+      if (backSplotchRef.current) {
+        const sy = curSY * 0.16;
+        backSplotchRef.current.style.transform = `translate3d(${(-curMX * 6).toFixed(2)}px, ${(-curMY * 4 + sy).toFixed(2)}px, 0) scale(${(1 + scrollProgress * 0.05).toFixed(4)})`;
       }
+      if (midSplotchRef.current) {
+        const sy = curSY * -0.11;
+        const rot = scrollProgress * -4;
+        midSplotchRef.current.style.transform = `translate3d(${(curMX * 10).toFixed(2)}px, ${(curMY * 7 + sy).toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      }
+      if (splatterSplotchRef.current) {
+        const sy = curSY * 0.25;
+        const rot = scrollProgress * 5;
+        splatterSplotchRef.current.style.transform = `translate3d(${(curMX * 15).toFixed(2)}px, ${(curMY * 10 + sy).toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      }
+
+      // Streetwear stickers drift at distinct parallax speeds
+      if (sticker1Ref.current) {
+        sticker1Ref.current.style.transform = `translate3d(${(-curMX * 8).toFixed(2)}px, ${(curSY * -0.14).toFixed(2)}px, 0) rotate(${(-6 - scrollProgress * 6).toFixed(2)}deg)`;
+      }
+      if (sticker2Ref.current) {
+        sticker2Ref.current.style.transform = `translate3d(${(curMX * 9).toFixed(2)}px, ${(curSY * -0.22).toFixed(2)}px, 0) rotate(${(6 + scrollProgress * 7).toFixed(2)}deg)`;
+      }
+      if (sticker3Ref.current) {
+        sticker3Ref.current.style.transform = `translate3d(${(-curMX * 10).toFixed(2)}px, ${(curSY * 0.15).toFixed(2)}px, 0) rotate(${(-3 + scrollProgress * 5).toFixed(2)}deg)`;
+      }
+      if (sticker4Ref.current) {
+        sticker4Ref.current.style.transform = `translate3d(${(curMX * 12).toFixed(2)}px, ${(curSY * -0.18).toFixed(2)}px, 0) rotate(${(12 + scrollProgress * 18).toFixed(2)}deg)`;
+      }
+
+      // Giant headline drifts & softens slightly on scroll
+      if (headlineRef.current) {
+        headlineRef.current.style.transform = `translate3d(${(-curMX * 9).toFixed(2)}px, ${(-curMY * 6 + curSY * 0.11).toFixed(2)}px, 0)`;
+        headlineRef.current.style.opacity = `${Math.max(0.25, 1 - scrollProgress * 0.65).toFixed(3)}`;
+      }
+
+      // Model scales smoothly as you scroll down
       if (modelWrapRef.current) {
-        modelWrapRef.current.style.transform = `translate3d(${(curMX * 14).toFixed(2)}px, ${(curMY * 8).toFixed(2)}px, 0)`;
+        const modelScale = 1 + Math.min(scrollProgress, 1) * 0.065;
+        modelWrapRef.current.style.transform = `translate3d(${(curMX * 14).toFixed(2)}px, ${(curMY * 8 + curSY * 0.05).toFixed(2)}px, 0) scale(${modelScale.toFixed(4)})`;
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
     window.addEventListener('pointermove', handleMove, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     rafId = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('scroll', handleScroll);
       cancelAnimationFrame(rafId);
     };
   }, []);
@@ -167,27 +222,13 @@ export const HeroStage: React.FC<HeroStageProps> = ({
       style={{ backgroundColor: activeTheme.backdropHex }}
       className="relative min-h-[100svh] w-full overflow-hidden transition-colors duration-500 flex flex-col justify-end"
     >
-      {/* Bold Solid Geometric Color-Block Stage (ZERO CSS Gradients) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center pb-8 sm:pb-4"
-      >
-        <div
-          style={{ backgroundColor: activeTheme.stageBlockHex }}
-          className="relative w-[min(86vw,430px)] sm:w-[min(64vw,560px)] lg:w-[min(44vw,620px)] aspect-square rounded-full border-[2.5px] border-[#111111] shadow-[8px_8px_0_#111111] transition-colors duration-500 overflow-hidden"
-        >
-          {/* Crisp SVG Halftone Texture inside Geometric Stage */}
-          <svg className="w-full h-full opacity-[0.14]" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="mixtape-halftone" width="16" height="16" patternUnits="userSpaceOnUse">
-                <circle cx="4" cy="4" r="1.5" fill="#111111" />
-                <circle cx="12" cy="12" r="1.5" fill="#111111" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#mixtape-halftone)" />
-          </svg>
-        </div>
-      </div>
+      {/* Dynamic Organic Hand-Painted Gouache Paint-Splotch & Splatter Backdrop */}
+      <PaintSplotchBackdrop
+        theme={activeTheme}
+        backLayerRef={backSplotchRef}
+        midLayerRef={midSplotchRef}
+        splatterLayerRef={splatterSplotchRef}
+      />
 
       {/* Tasteful Die-Cut Streetwear Stickers in Open Negative Space */}
       <div
@@ -195,35 +236,43 @@ export const HeroStage: React.FC<HeroStageProps> = ({
         className="pointer-events-none absolute inset-0 z-[15] max-w-[1440px] mx-auto"
       >
         {/* 1. Retro Cassette Tape Sticker (Upper Left) */}
-        <CassetteSticker
-          accentHex={activeTheme.accentHex}
-          className="hidden sm:block absolute top-24 lg:top-28 left-5 lg:left-12 w-28 sm:w-32 lg:w-40 -rotate-6"
-        />
+        <div
+          ref={sticker1Ref}
+          className="hidden sm:block absolute top-24 lg:top-28 left-5 lg:left-12 w-28 sm:w-32 lg:w-40 -rotate-6 will-change-transform"
+        >
+          <CassetteSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+        </div>
 
         {/* 2. 480GSM Heavyweight Woven Tag (Upper Right) */}
-        <HeavyweightTagSticker
-          accentHex={activeTheme.accentHex}
-          className="hidden sm:block absolute top-24 lg:top-32 right-5 lg:right-12 w-28 sm:w-32 lg:w-40 rotate-6"
-        />
+        <div
+          ref={sticker2Ref}
+          className="hidden sm:block absolute top-24 lg:top-32 right-5 lg:right-12 w-28 sm:w-32 lg:w-40 rotate-6 will-change-transform"
+        >
+          <HeavyweightTagSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+        </div>
 
         {/* 3. MIXED IN BK // DROP 04 Postage Label (Mid Left) */}
-        <PostageVinylSticker
-          accentHex={activeTheme.accentHex}
-          className="hidden lg:block absolute bottom-44 left-8 xl:left-14 w-40 xl:w-44 -rotate-3"
-        />
+        <div
+          ref={sticker3Ref}
+          className="hidden lg:block absolute bottom-44 left-8 xl:left-14 w-40 xl:w-44 -rotate-3 will-change-transform"
+        >
+          <PostageVinylSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+        </div>
 
         {/* 4. Crisp Starburst Accent Near Active Garment (Mid Right) */}
-        <StarburstAccentSticker
-          accentHex={activeTheme.accentHex}
-          className="hidden md:block absolute bottom-48 right-8 lg:right-16 w-16 lg:w-20 rotate-12"
-        />
+        <div
+          ref={sticker4Ref}
+          className="hidden md:block absolute bottom-48 right-8 lg:right-16 w-16 lg:w-20 rotate-12 will-change-transform"
+        >
+          <StarburstAccentSticker accentHex={activeTheme.accentHex} className="w-full h-auto" />
+        </div>
       </div>
 
       {/* Giant Edge-to-Edge Solid Fredoka Headline BEHIND Model (z-10) */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-3 sm:px-6 pb-8 sm:pb-6">
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-2 sm:px-6 pb-10 sm:pb-8">
         <h1
           ref={headlineRef}
-          className="font-fredoka font-bold uppercase text-[#111111] text-[clamp(4.2rem,14vw,11rem)] sm:text-[clamp(4.8rem,11.5vw,11rem)] leading-[0.90] tracking-[-0.02em] text-center select-none will-change-transform"
+          className="font-fredoka font-bold uppercase text-[#111111] text-[clamp(3.6rem,16vw,13.5rem)] sm:text-[clamp(5rem,14vw,13.5rem)] leading-[0.88] tracking-[-0.025em] text-center select-none will-change-transform"
         >
           <span className="block whitespace-nowrap">MIX IT.</span>
           <span className="block whitespace-nowrap">LAYER IT.</span>
@@ -234,7 +283,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({
       <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center pt-16 sm:pt-20 pb-0">
         <div
           ref={modelWrapRef}
-          className="relative h-[78svh] sm:h-[86svh] lg:h-[88svh] max-h-[840px] flex items-end justify-center will-change-transform"
+          className="relative h-[78svh] sm:h-[86svh] lg:h-[88svh] max-h-[840px] flex items-end justify-center origin-bottom will-change-transform"
         >
           <img
             key={`${activeModelFit}-${modelPopKey}`}

@@ -41,52 +41,72 @@ export const Navbar: React.FC<NavbarProps> = ({
   onScrollTo,
   onOpenCart,
 }) => {
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="fixed top-4 sm:top-6 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none flex justify-center">
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-[#FFF6DF]/85 backdrop-blur-md border-b border-[#111111]/10'
+          : 'bg-transparent'
+      }`}
+    >
       <nav
         aria-label="Primary Navigation"
-        className="pointer-events-auto mixtape-pill-glass border-2 border-[#111111] rounded-full px-3 sm:px-5 py-2 flex items-center gap-3 sm:gap-7 md:gap-9 max-w-full shadow-[3px_3px_0_#111111]"
+        className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-3.5 sm:py-5 flex items-center justify-between gap-2 sm:gap-4"
       >
-        {/* Left: Cassette Icon + Wordmark */}
+        {/* Left: Cassette Icon + Bold MIXTAPE Wordmark */}
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             onScrollTo('top');
           }}
-          className="inline-flex items-center gap-2 sm:gap-2.5 pl-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] rounded-full"
+          className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] rounded-lg"
         >
           <CassetteLogoIcon accentHex={theme.accentHex} />
-          <span className="font-fredoka font-bold text-lg sm:text-xl tracking-tight text-[#111111]">
+          <span className="font-fredoka font-bold text-lg sm:text-2xl tracking-tight text-[#111111]">
             MIXTAPE
           </span>
         </a>
 
-        {/* Center Links */}
-        <div className="flex items-center gap-3 sm:gap-6 text-[11px] sm:text-xs font-extrabold tracking-[0.07em] text-[#111111]/80">
+        {/* Center Links: FIT STUDIO / DROPS */}
+        <div className="flex items-center gap-1.5 sm:gap-5 text-[10px] sm:text-xs font-extrabold tracking-[0.06em] sm:tracking-[0.12em] text-[#111111]">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               onScrollTo('top');
             }}
-            className="hover:text-[#111111] transition-colors whitespace-nowrap py-1"
+            className="hover:opacity-65 transition-opacity whitespace-nowrap py-1"
           >
             FIT STUDIO
           </a>
+          <span aria-hidden="true" className="text-[#111111]/35 select-none">
+            /
+          </span>
           <a
             href="#drops"
             onClick={(e) => {
               e.preventDefault();
               onScrollTo('drops');
             }}
-            className="hover:text-[#111111] transition-colors whitespace-nowrap py-1"
+            className="hover:opacity-65 transition-opacity whitespace-nowrap py-1"
           >
             DROPS
           </a>
         </div>
 
-        {/* Right: Dynamic Theme Bag Pill */}
+        {/* Right: Crisp BAG (N) Button */}
         <button
           type="button"
           onClick={onOpenCart}
@@ -96,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             color: theme.accentTextHex,
             transition: 'background-color 450ms ease, transform 150ms ease',
           }}
-          className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold tracking-wider shadow-sm hover:brightness-95 active:scale-95 whitespace-nowrap tabular-nums"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-lg border-2 border-[#111111] text-[10px] sm:text-xs font-extrabold tracking-wider shadow-[2px_2px_0_#111111] hover:-translate-y-0.5 active:translate-y-0 whitespace-nowrap tabular-nums shrink-0 cursor-pointer"
         >
           <ShoppingBag className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
           <span>BAG ({cartCount})</span>
