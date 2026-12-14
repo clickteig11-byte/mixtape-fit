@@ -147,7 +147,7 @@ export const DropsGrid: React.FC<DropsGridProps> = ({
               <Sparkles className="w-3.5 h-3.5" style={{ color: activeTheme.accentHex }} />
               <span>DROP 04 // MODULAR WARDROBE</span>
             </div>
-            <h2 className="font-fredoka font-bold uppercase text-[clamp(2.4rem,5.2vw,4.3rem)] leading-[0.94] tracking-[-0.02em] text-[#111111]">
+            <h2 className="font-fredoka font-bold uppercase text-[clamp(2.6rem,5.8vw,5rem)] leading-[0.92] tracking-[-0.025em] text-[#111111]">
               SHOP THE ACTIVE ROTATION
             </h2>
             <p className="mt-3 text-sm sm:text-base font-medium text-[#111111]/75 max-w-[54ch]">

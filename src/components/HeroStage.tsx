@@ -295,10 +295,10 @@ export const HeroStage: React.FC<HeroStageProps> = ({
       </div>
 
       {/* Giant Edge-to-Edge Solid Fredoka Headline BEHIND Model (z-10) */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-2 sm:px-6 pb-10 sm:pb-8">
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-1 sm:px-4 pb-10 sm:pb-8 overflow-hidden">
         <h1
           ref={headlineRef}
-          className="font-fredoka font-bold uppercase text-[#111111] text-[clamp(3.6rem,16vw,13.5rem)] sm:text-[clamp(5rem,14vw,13.5rem)] leading-[0.88] tracking-[-0.025em] text-center select-none will-change-transform"
+          className="font-fredoka font-bold uppercase text-[#111111] text-[clamp(4.1rem,18.5vw,16.5rem)] sm:text-[clamp(5.8rem,17vw,16.5rem)] leading-[0.85] tracking-[-0.03em] text-center select-none will-change-transform"
         >
           <span className="block overflow-hidden">
             <span
